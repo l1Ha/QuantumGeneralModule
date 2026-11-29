@@ -79,7 +79,7 @@ fi
 # 透传 OPENMP 标志: make OPENMP=1 test 时库与测试均以 -fopenmp 编译
 NJOBS="${TEST_JOBS:-$( (nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null) || echo 1)}"
 echo "[1/2] Compiling all modules in src/ (parallel, up to $NJOBS jobs)..."
-FFLAGS="-O2 -fPIC -ffree-line-length-none"
+FFLAGS="-O2 -fPIC -ffree-line-length-none -cpp"
 if [ "${OPENMP:-0}" = "1" ]; then
     FFLAGS="$FFLAGS -fopenmp"
 fi
