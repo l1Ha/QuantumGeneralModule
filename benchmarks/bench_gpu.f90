@@ -3,7 +3,7 @@
 !>          用法: gfortran/ nvfortran 编译后运行; 输出各核平均耗时。
 program bench_gpu
     use mod_constants, only: dp, PI
-    use mod_linear_algebra, only: fft_1d
+    use mod_linear_algebra, only: fft_1d, fft_2d
     use mod_sop_hamiltonian
     implicit none
 
@@ -11,7 +11,8 @@ program bench_gpu
     type(sop_hamiltonian_3d_t) :: sop
     real(dp), allocatable :: vin(:, :, :), vout(:, :, :)
     complex(dp), allocatable :: cv(:)
-    real(dp) :: t0, t1, t_sop, t_fft
+    real(dp) :: t0, t1, t_sop, t_fft, t_fft2
+    complex(dp), allocatable :: cv2(:, :)
     integer :: m, i1, i2, k, r
 
     allocate (vin(n3d, n3d, n3d), vout(n3d, n3d, n3d))
@@ -52,8 +53,20 @@ program bench_gpu
 
     write (*, '(A, I4, A, I2, A, F10.4, A)') "SOP 3D n=", n3d, " M=", n_terms, &
           "  t=", t_sop * 1e3_dp, " ms"
+    ! fft_2d: 4096x4096 双精度复矩阵 (256 MB), 列级并行 (GPU: 每列 seq FFT)
+    allocate (cv2(4096, 4096))
+    cv2 = cmplx(0.1_dp, 0.05_dp, kind=dp)
+    call fft_2d(cv2, -1)
+    t1 = walltime()
+    do r = 1, 3
+        call fft_2d(cv2, -1)
+    end do
+    t_fft2 = (walltime() - t1) / 3.0_dp
+
     write (*, '(A, I9, A, F10.4, A)') "FFT n=", n_fft, "  t=", t_fft * 1e3_dp, " ms"
+    write (*, '(A, A, F10.4, A)') "FFT2D 4096^2", "  t=", t_fft2 * 1e3_dp, " ms"
     deallocate (vin, vout, cv)
+    deallocate (cv2)
 
 contains
     function walltime() result(t)

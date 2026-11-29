@@ -445,6 +445,7 @@ contains
     !> \param[inout] data_vec 复数数据向量
     !> \param[in] isign -1: 正变换 (t -> omega), +1: 逆变换 (omega -> t)
     subroutine fft_1d(data_vec, isign)
+        !$acc routine seq
         complex(dp), intent(inout) :: data_vec(:)
         integer, intent(in) :: isign
 
@@ -538,33 +539,72 @@ contains
     subroutine fft_2d(data_mat, isign)
         complex(dp), intent(inout) :: data_mat(:, :)
         integer, intent(in) :: isign
-        integer :: nx, ny, i
+        integer :: nx, ny, i, j, j0, i0, ni, nj
+        integer, parameter :: bs = 32
         complex(dp), allocatable :: temp(:, :)
 
         nx = size(data_mat, 1)
         ny = size(data_mat, 2)
         allocate(temp(ny, nx))
 
-        ! 1. 对所有列做 1D FFT（沿 Fortran 列主序连续内存访问）
+        ! GPU/OpenACC: 全程驻留设备 (单 data 区域), 列级并行 = 每列一个
+        ! seq 型 1D FFT (fft_1d 带 !\$acc routine seq), 转置为双指令块卸载;
+        ! OpenMP 构建不受影响 (acc 指令即注释)
+        !$acc data copyin(data_mat) copyout(data_mat)
+
+        ! 1. 对所有列做 1D FFT (沿 Fortran 列主序连续内存访问)
         !$omp parallel do schedule(static)
+        !$acc parallel loop
         do i = 1, ny
             call fft_1d(data_mat(:, i), isign)
         end do
+        !$acc end parallel loop
         !$omp end parallel do
 
-        ! 2. 矩阵转置：行转化为列 (分块 + OpenMP 块并行)
-        call transpose_blocked(data_mat, temp)
+        ! 2. 矩阵转置: 行转化为列 (分块; OpenMP 块并行 / acc 块卸载, 双指令)
+        !$acc parallel loop collapse(2) private(i0, j0, i, j, ni, nj)
+        !$omp parallel do collapse(2) schedule(static) private(i0, j0, i, j, ni, nj)
+        do j0 = 1, nx, bs
+            do i0 = 1, ny, bs
+                nj = min(bs, nx - j0 + 1)
+                ni = min(bs, ny - i0 + 1)
+                do j = j0, j0 + nj - 1
+                    do i = i0, i0 + ni - 1
+                        temp(i, j) = data_mat(j, i)
+                    end do
+                end do
+            end do
+        end do
+        !$acc end parallel loop
+        !$omp end parallel do
 
-        ! 3. 对转置后的矩阵所有列做 1D FFT（相当于对原始矩阵的行做变换，再次保证纯连续内存步长）
+        ! 3. 对转置后的矩阵所有列做 1D FFT (对原始矩阵的行做变换)
         !$omp parallel do schedule(static)
+        !$acc parallel loop
         do i = 1, nx
             call fft_1d(temp(:, i), isign)
         end do
+        !$acc end parallel loop
         !$omp end parallel do
 
-        ! 4. 转置还原 (分块 + OpenMP 块并行)
-        call transpose_blocked(temp, data_mat)
+        ! 4. 转置还原 (分块)
+        !$acc parallel loop collapse(2) private(i0, j0, i, j, ni, nj)
+        !$omp parallel do collapse(2) schedule(static) private(i0, j0, i, j, ni, nj)
+        do j0 = 1, nx, bs
+            do i0 = 1, ny, bs
+                nj = min(bs, nx - j0 + 1)
+                ni = min(bs, ny - i0 + 1)
+                do j = j0, j0 + nj - 1
+                    do i = i0, i0 + ni - 1
+                        data_mat(i, j) = temp(j, i)
+                    end do
+                end do
+            end do
+        end do
+        !$acc end parallel loop
+        !$omp end parallel do
         deallocate(temp)
+        !$acc end data
     end subroutine fft_2d
 
     !> \brief 分块转置 b = a^T (缓存友好; 编译 OpenMP 时块循环并行)
