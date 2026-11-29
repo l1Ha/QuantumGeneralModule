@@ -8353,6 +8353,22 @@ DOI。若引用开源软件，应给出项目地址和许可证。若未来引�
   是否需要重新标定物理参数。
 \end{enumerate}
 
+\textbf{GPU（OpenACC/NVHPC）实测（A100-SXM4-40GB，NVHPC 25.5
+\texttt{nvfortran\ -acc=gpu\ -gpu=cc80}，服务器
+192.168.6.24）。}热核双指令化后（\texttt{!\$acc} 与 \texttt{!\$omp}
+互为注释，各自构建独立启用）在 A100
+上实测（\texttt{benchmarks/bench\_gpu.f90}，5
+次平均）：\texttt{sop\_apply\_3d}（48³ 网格、M=8、双精度）由 gfortran
+-O2 -fopenmp（192 线程）的 749.8 ms 降至 \textbf{8.01 ms（约 93.6×
+加速）}------三维张量与 1D 矩阵收缩为带宽受限稠密运算，正是 GPU
+强项，MCTDH/SOP
+类多维动力学的``作用算符''路径可整体卸载。两个以失败换来的工程结论：其一，\textbf{派生类型组件数组}（\texttt{sop\%h1(m)\%mat}）不会被隐式数据子句拷贝到设备，直接引用触发
+\texttt{CUDA\_ERROR\_ILLEGAL\_ADDRESS}，须逐项深拷入连续局部数组并以显式
+\texttt{!\$acc\ data} 包裹；其二，FFT \textbf{蝶形循环不可逐 m
+卸载}（2²² 规模每步隐式整组拷贝直接挂死），FFT 的 GPU 路径应经由
+\texttt{fft\_2d} 列级并行（后续项）。完整数字见
+\texttt{benchmarks/GPU\_RESULTS.md}。
+
 \hypertarget{ux7b2cux4e5dux90e8ux5206-ux53d1ux5c55ux8defux7ebf}{%
 \section{第九部分　发展路线}\label{ux7b2cux4e5dux90e8ux5206-ux53d1ux5c55ux8defux7ebf}}
 
@@ -8381,6 +8397,9 @@ DOI。若引用开源软件，应给出项目地址和许可证。若未来引�
 \item
   并行散射计算（\textbf{已实现}：能量扫描数据并行 +
   串并逐位一致验收，§8.7）；
+\item
+  量子计算硬件（\textbf{已实现}：潘宁电离/光解离量子电路 + A100 OpenACC
+  热核卸载，§14.1/§8.7）；
 \end{itemize}
 
 \hypertarget{ux7269ux7406ux65b9ux5411}{%
@@ -9580,6 +9599,29 @@ Krylov 空间增大后目标对选取向真本征值迁移；(b) CAP
 \texttt{docs/generate\_figures.py}。}
 \end{figure}
 
+\textbf{量子计算硬件：潘宁电离与光解离的量子电路实现（\texttt{mod\_quantum\_hardware}）。}把
+Zhuang, Yang, Wang, Zhang, Zhao（\emph{J. Phys. Chem. Lett.}
+\textbf{2026}, 17, 9513，DOI
+10.1021/acs.jpclett.6c01867）提出的量子算法四步工作流（二进制网格态初始化
+→ 分裂算符 + QFT → 非幺正吸收经膨胀 ancilla 后选择 → Hadamard test
+自相关读出）移植到分子反应动力学：\texttt{src/mod\_quantum\_hardware.f90}
+以态矢模拟器精确复现该电路（内嵌迭代基-2 Cooley--Tukey FFT），泛化核
+\texttt{qhw\_complex\_potential\_circuit}
+使潘宁电离与光解离成为同一引擎的特例。\textbf{物理语义差别}：光解离的
+CAP 是人为边界，而潘宁电离的 \(\Gamma(R)\)
+\textbf{就是物理信号}------膨胀 ancilla
+的后选择失败率即电离率。验收（\texttt{tests/test\_quantum\_hardware.f90}，第
+62 套件 4 项断言 + 量子仓库扩展至 7 项）：膨胀后选择恒等、\(\Delta t\)
+收敛（比值 ≈3，二阶分裂算符）、量子电路 \(P_{\rm ion}=0.997\) vs
+经典轨迹 1.00（0.03 eV，偏差 \textless0.5\%）、资源 7 qubits + 2
+ancilla；扩展仓库（\href{https://github.com/l1Ha/MolecularDynamicsonQuantumComputers}{MolecularDynamicsonQuantumComputers}）另含
+shots 抗噪（1k/10k/100k RMS 误差比 10.10，理论
+\(\sqrt{100}=10\)，复现论文抗噪结论）、光解离 \(\sigma(E)\)（\(C(t)\)
+傅里叶峰位 0.152，反射近似带内）、PIES 电子谱跨路径对表（量子 4.175 eV
+vs 经典 4.200 eV，Δ=0.025
+eV）。移植中固化的教训：存活概率须在每步重归一化\textbf{之前}累积（\(\prod\text{nrm}_2\)），否则被静默报为
+1。
+
 \hypertarget{ux9ad8ux9636ux5206ux88c2ux7b97ux7b26}{%
 \subsubsection{14.2　高阶分裂算符}\label{ux9ad8ux9636ux5206ux88c2ux7b97ux7b26}}
 
@@ -10656,7 +10698,7 @@ V_{\mathrm{interp}}(x_i)-V_{\mathrm{ref}}(x_i)
 \begin{itemize}
 \tightlist
 \item
-  61 个 Fortran 测试程序；
+  62 个 Fortran 测试程序；
 \item
   36 个物理示例；
 \item
