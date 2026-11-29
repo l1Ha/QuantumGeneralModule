@@ -6,6 +6,7 @@ set(CMAKE_Fortran_STANDARD_REQUIRED ON)
 
 # 编译优化与告警参数
 if(CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
+    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -cpp")
     add_compile_options(-O3 -fPIC -Wall -Wextra)
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
     add_compile_options(-O3 -fPIC)

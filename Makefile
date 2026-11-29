@@ -12,7 +12,7 @@ export DEVELOPER_DIR ?= /Library/Developer/CommandLineTools
 endif
 OPENMP ?= 0
 GPU ?= 0
-FFLAGS ?= -O2 -fPIC -Wall -Wextra -std=f2008 -ffree-line-length-none
+FFLAGS ?= -O2 -fPIC -Wall -Wextra -std=f2008 -ffree-line-length-none -cpp
 ifeq ($(OPENMP),1)
 FFLAGS += -fopenmp
 endif

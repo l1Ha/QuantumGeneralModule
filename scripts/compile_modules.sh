@@ -31,7 +31,7 @@ if [ "${1:-}" != "--compile-one" ] && [ -n "${1:-}" ]; then
 fi
 
 FC="${FC:-gfortran}"
-FFLAGS="${FFLAGS:--O2 -fPIC}"
+FFLAGS="${FFLAGS:--O2 -fPIC -cpp}"
 
 # ---- 单文件 worker 模式 (由 xargs 调用; 必须先于任何其他逻辑) ----------------
 if [ "${1:-}" = "--compile-one" ]; then
