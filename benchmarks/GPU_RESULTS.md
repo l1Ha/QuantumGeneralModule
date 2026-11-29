@@ -41,3 +41,28 @@
 - CPU 基准与 GPU 基准为同一源码两编译器构建；`make GPU=1`（gfortran 回退路径）与
   `nvfortran -acc=gpu` 在 CPU 回退语义下行为一致。
 - OpenMP 与 OpenACC 指令互斥启用（双指令互为注释），两种构建均通过全量单元测试。
+
+## 后续诊断记录（cuFFT 探索，2026-11-28/29，未合入）
+
+服务器微探针实测分离：4096² 矩阵单次 acc 数据搬运 16.7 ms；**cuFFT Z2Z 执行本身仅 6 μs**
+（A100 上 4096² 2D FFT 的真实核开销）。据此 cuFFT 后端是 FFT 上 GPU 的正确路径，但库函数
+`fft_2d` 集成时出现未收敛的 ~1.5 s/次开销（正确性始终通过：往返 1.4e-15）。已确认的事实：
+
+1. nvfortran 预定义宏是 **`__NVCOMPILER__`/`__PGI__`**，不存在 `__NVFORTRAN__`
+   （宏写错时静默走 CPU 路径——最初的"负结果"实为 nvfortran CPU 与 gfortran CPU 之比）；
+2. 两步 1D 跨步批计划（行向 istride=nx）在 cuFFT 上内核退化，须用单个
+   `cufftPlan2d`；
+3. 计划必须按尺寸缓存（`cufftPlanMany` 开销不可进热区），exec 须在
+   `!$acc host_data use_device()` 内取设备指针；
+4. cuFFT Z2Z 不带归一化，逆变换须显式乘 1/(nx·ny) 与 CPU 路径对齐。
+
+**未解问题**：库函数集成（假设形哑元 + acc data + host_data 组合）仍有一处
+~1.5 s/次的未知开销，插桩未定位（疑与编译/构建缓存混淆）。工作分支已回退至
+双指令版本（aa55d12，正确性中性），cuFFT 集成代码保留于服务器 `~/GM` 未同步区，
+待专用会话以干净构建目录（独立 scratch、单文件逐段二分）继续定位。
+
+## 修正后结论
+
+- `sop_apply_3d`：**100.6×**（749.8→7.65 ms）——本轮最终数字；
+- `fft_2d`：GPU FFT 上限已证明为微秒级（cuFFT exec 6 μs），剩余问题仅在
+  数据编组/集成的工程层，方向明确。
