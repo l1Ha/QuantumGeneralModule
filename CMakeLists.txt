@@ -10,6 +10,22 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
     add_compile_options(-O3 -fPIC -Wall -Wextra)
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
     add_compile_options(-O3 -fPIC)
+elseif(CMAKE_Fortran_COMPILER_ID MATCHES "NVIDIA|PGI")
+    # NVHPC nvfortran: 源文件含预处理指令 (mod_gpu_fft.f90 的编译期守卫)
+    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -Mpreprocess")
+    add_compile_options(-O2 -fPIC)
+endif()
+
+# GPU: nvfortran + OpenACC + cuFFT (sop_apply_3d 等核卸载; fft_2d 走 cuFFT 后端)
+option(ENABLE_GPU "Enable OpenACC offload + cuFFT / cuBLAS backends (requires nvfortran / NVHPC SDK)" OFF)
+if(ENABLE_GPU)
+    if(NOT CMAKE_Fortran_COMPILER_ID MATCHES "NVIDIA|PGI")
+        message(FATAL_ERROR "ENABLE_GPU requires nvfortran (NVHPC SDK); gfortran has no nvptx offload")
+    endif()
+    # 同时作用于编译与链接 (cuFFT 需 -cudalib=cufft; SOP 设备路径的 GEMM 后端需
+    # -DGM_HAVE_CUBLAS -cudalib=cublas, 缺省时退回手写 OpenACC 内核)
+    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -acc=gpu -cudalib=cufft -cudalib=cublas -DGM_HAVE_CUBLAS")
+    message(STATUS "GPU enabled for GeneralModule (OpenACC + cuFFT backend)")
 endif()
 
 # 统一模块输出目录与输出路径

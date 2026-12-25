@@ -15,6 +15,11 @@ implicit-typing = false
 implicit-external = false
 source-form = "default"
 
+# 源文件含 C 预处理指令 (mod_gpu_fft.f90 的编译期守卫): 全部 .f90 走 cpp
+[preprocess]
+[preprocess.cpp]
+suffixes = ["f90", "F90"]
+
 [[test]]
 name = "test_constants"
 source-dir = "tests"
@@ -234,6 +239,11 @@ main = "test_qct_dynamics.f90"
 name = "test_sop_hamiltonian"
 source-dir = "tests"
 main = "test_sop_hamiltonian.f90"
+
+[[test]]
+name = "test_fft2d"
+source-dir = "tests"
+main = "test_fft2d.f90"
 
 [[test]]
 name = "test_tensor_train"

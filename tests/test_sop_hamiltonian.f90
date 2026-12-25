@@ -2,6 +2,7 @@
 program test_sop_hamiltonian
     use mod_constants, only: dp
     use mod_sop_hamiltonian
+    use mod_gpu_fft, only: gpu_acc_build, gpu_device_present
     implicit none
 
     type(sop_hamiltonian_3d_t) :: sop
@@ -19,6 +20,11 @@ program test_sop_hamiltonian
 
     print '(A)', "=========================================================="
     print '(A)', "       GeneralModule Unit Tests: SOP Hamiltonian          "
+    if (gpu_acc_build .and. gpu_device_present()) then
+        print '(A,I6,A)', "       device path: OpenACC GPU (auto offload above ", SOP_GPU_MIN_N, " points)"
+    else
+        print '(A,I6,A)', "       device path: none (host only; threshold ", SOP_GPU_MIN_N, " points)"
+    end if
     print '(A)', "=========================================================="
 
     ! --------------------------------------------------------------------------
@@ -125,6 +131,89 @@ program test_sop_hamiltonian
     else
         print '(A)', " [FAIL] 3D SOP deallocation failed"
     end if
+
+    ! --------------------------------------------------------------------------
+    ! Test 5-7: 设备路径 (强制) 与主机路径 (强制) 一致 —— 16x16x8, 8 项随机因子,
+    !           含一个被跳过的零系数项; 参考为朴素逐项缩并。曾经 GPU 路径输出恒为零
+    !           (累加语句在数据区域内读了主机副本) 而计时一切正常, 只有数值断言能抓住。
+    !           三个断言: 强制设备 vs 强制主机 / 强制主机 vs 参考 / 强制设备 vs 参考。
+    ! --------------------------------------------------------------------------
+    block
+        integer, parameter :: m1 = 16, m2 = 16, m3 = 8, mt = 8
+        type(sop_hamiltonian_3d_t) :: sopg
+        real(dp) :: vg(m1, m2, m3), og_host(m1, m2, m3), og_dev(m1, m2, m3), og_ref(m1, m2, m3)
+        real(dp) :: a1(m1, m2, m3), a2(m1, m2, m3)
+        integer :: k
+        real(dp) :: e_dh, e_hr, e_dr, nrm
+
+        call init_sop_hamiltonian_3d(sopg, m1, m2, m3, mt)
+        do i3 = 1, m3; do i2 = 1, m2; do i1 = 1, m1
+            vg(i1, i2, i3) = sin(real(i1 + 2 * i2 + 3 * i3, dp)) + 0.5_dp * cos(real(i1 * i3, dp))
+        end do; end do; end do
+        do m = 1, mt
+            sopg%coeffs(m) = 1.0_dp / real(m, dp)
+            call random_number(sopg%h1(m)%mat); sopg%h1(m)%mat = sopg%h1(m)%mat - 0.5_dp
+            call random_number(sopg%h2(m)%mat); sopg%h2(m)%mat = sopg%h2(m)%mat - 0.5_dp
+            call random_number(sopg%h3(m)%mat); sopg%h3(m)%mat = sopg%h3(m)%mat - 0.5_dp
+        end do
+        sopg%coeffs(4) = 0.0_dp                       ! 零系数项: 两条路径都应跳过
+
+        og_ref = 0.0_dp
+        do m = 1, mt
+            if (abs(sopg%coeffs(m)) < 1.0e-30_dp) cycle
+            a1 = 0.0_dp
+            do i3 = 1, m3; do i2 = 1, m2; do i1 = 1, m1
+                do k = 1, m1
+                    a1(i1, i2, i3) = a1(i1, i2, i3) + sopg%h1(m)%mat(i1, k) * vg(k, i2, i3)
+                end do
+            end do; end do; end do
+            a2 = 0.0_dp
+            do i3 = 1, m3; do i2 = 1, m2; do i1 = 1, m1
+                do k = 1, m2
+                    a2(i1, i2, i3) = a2(i1, i2, i3) + sopg%h2(m)%mat(i2, k) * a1(i1, k, i3)
+                end do
+            end do; end do; end do
+            do i3 = 1, m3; do i2 = 1, m2; do i1 = 1, m1
+                do k = 1, m3
+                    og_ref(i1, i2, i3) = og_ref(i1, i2, i3) + sopg%coeffs(m) * &
+                        sopg%h3(m)%mat(i3, k) * a2(i1, i2, k)
+                end do
+            end do; end do; end do
+        end do
+        nrm = sqrt(sum(og_ref**2))
+
+        og_host = -1.0_dp
+        og_dev = -1.0_dp
+        call sop_apply_3d(sopg, vg, og_host, use_gpu=.false.)
+        call sop_apply_3d(sopg, vg, og_dev, use_gpu=.true.)
+        e_dh = sqrt(sum((og_dev - og_host)**2)) / nrm
+        e_hr = sqrt(sum((og_host - og_ref)**2)) / nrm
+        e_dr = sqrt(sum((og_dev - og_ref)**2)) / nrm
+
+        n_tests = n_tests + 1
+        if (e_dh < 1.0e-12_dp) then
+            print '(A,L2,A,ES10.3)', " [PASS] forced-device vs forced-host (gpu path active = ", &
+                gpu_acc_build .and. gpu_device_present(), ") : rel err = ", e_dh
+            n_pass = n_pass + 1
+        else
+            print '(A,ES10.3)', " [FAIL] forced-device vs forced-host : rel err = ", e_dh
+        end if
+        n_tests = n_tests + 1
+        if (e_hr < 1.0e-12_dp) then
+            print '(A,ES10.3)', " [PASS] forced-host vs naive sequential reference : rel err = ", e_hr
+            n_pass = n_pass + 1
+        else
+            print '(A,ES10.3)', " [FAIL] forced-host vs naive reference : rel err = ", e_hr
+        end if
+        n_tests = n_tests + 1
+        if (e_dr < 1.0e-12_dp) then
+            print '(A,ES10.3)', " [PASS] forced-device vs naive sequential reference : rel err = ", e_dr
+            n_pass = n_pass + 1
+        else
+            print '(A,ES10.3)', " [FAIL] forced-device vs naive reference : rel err = ", e_dr
+        end if
+        call destroy_sop_hamiltonian_3d(sopg)
+    end block
 
     print '(A)', "=========================================================="
     print '(A, I2, A, I2, A)', "  SOP Hamiltonian Tests: ", n_pass, " / ", n_tests, " passed."

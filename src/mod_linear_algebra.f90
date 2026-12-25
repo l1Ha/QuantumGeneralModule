@@ -4,6 +4,8 @@
 !> \author LiHao
 module mod_linear_algebra
     use mod_constants, only: dp, PI, TWOPI, EYE
+    use mod_gpu_fft, only: gpu_fft1d_cufft, gpu_fft2d_cufft, gpu_fft_available, gpu_fft_ready, &
+                           GPUFFT_OK, GPUFFT_ERR_EXEC, GPUFFT_MIN_N1D, GPUFFT_MIN_N2D
     implicit none
     private
 
@@ -441,11 +443,35 @@ contains
         end do
     end subroutine tql2
 
-    !> \brief 一维快速傅里叶变换 (Cooley-Tukey 算法，输入长度须为 2 的幂)
-    !> \param[inout] data_vec 复数数据向量
+    !> \brief 一维快速傅里叶变换 (公开入口: 长度不小于 GPUFFT_MIN_N1D 且 GPU 后端
+    !>        可用时走 cuFFT, 否则走 CPU 的 Cooley-Tukey)
+    !> \param[inout] data_vec 复数数据向量 (非 2 的幂长度自动回退通用 DFT)
     !> \param[in] isign -1: 正变换 (t -> omega), +1: 逆变换 (omega -> t)
     subroutine fft_1d(data_vec, isign)
-        !$acc routine seq
+        complex(dp), intent(inout) :: data_vec(:)
+        integer, intent(in) :: isign
+        integer :: n, st
+
+        ! gpu_fft_available 是编译期常量, 非 GPU 构建整段被折叠
+        if (gpu_fft_available) then
+            n = size(data_vec)
+            if (n >= GPUFFT_MIN_N1D) then
+                if (gpu_fft_ready() .and. is_contiguous(data_vec)) then
+                    ! stat 是 intent(out) (进入即未定义): 预置为失败码, 被调方成功时必须改写
+                    st = GPUFFT_ERR_EXEC
+                    call gpu_fft1d_cufft(data_vec, n, isign, st)
+                    if (st == GPUFFT_OK) return
+                end if
+            end if
+        end if
+        call fft_1d_cpu(data_vec, isign)
+    end subroutine fft_1d
+
+    !> \brief 一维 FFT 的 CPU 实现 (Cooley-Tukey 算法; fft_2d 的 CPU 路径逐列调用,
+    !>        不经 GPU 调度 —— 逐列卸载只有传输开销)
+    !> \param[inout] data_vec 复数数据向量
+    !> \param[in] isign -1: 正变换 (t -> omega), +1: 逆变换 (omega -> t)
+    subroutine fft_1d_cpu(data_vec, isign)
         complex(dp), intent(inout) :: data_vec(:)
         integer, intent(in) :: isign
 
@@ -489,7 +515,7 @@ contains
             wi = 0.0_dp
             do m = 1, mmax
                 ! 注: 蝶形循环不做逐 m 卸载 (2^22 时每 m 一次隐式整组拷贝,
-                ! 设备端挂死); FFT 的 GPU 路径经由 fft_2d 的列级并行实现
+                ! 设备端挂死); 2D 的 GPU 路径见 fft_2d (cuFFT 后端)
                 do i = m, n, istep
                     j = i + mmax
                     temp = cmplx(wr, wi, kind=dp) * data_vec(j)
@@ -507,7 +533,7 @@ contains
         if (isign > 0) then
             data_vec = data_vec / real(n, dp)
         end if
-    end subroutine fft_1d
+    end subroutine fft_1d_cpu
 
     !> \brief 通用非 2 的幂次离散傅里叶变换 (保底回退例程)
     subroutine dft_slow(data_vec, isign)
@@ -536,33 +562,46 @@ contains
     end subroutine dft_slow
 
     !> \brief 二维快速傅里叶变换（转置+连续列访问高性能算法，零内层动态内存分配，缓存友好）
+    !> \details GPU 构建 (nvfortran + OpenACC + cuFFT) 首选 mod_gpu_fft 的 cuFFT 后端
+    !>          (单计划, 设备端归一化); 运行时无可见 NVIDIA 设备、哑元非连续、矩阵
+    !>          小于 GPUFFT_MIN_N2D 个元素或 cuFFT 出错时回退下方 CPU/OpenMP 路径,
+    !>          数值约定不变。
     subroutine fft_2d(data_mat, isign)
         complex(dp), intent(inout) :: data_mat(:, :)
         integer, intent(in) :: isign
         integer :: nx, ny, i, j, j0, i0, ni, nj
         integer, parameter :: bs = 32
         complex(dp), allocatable :: temp(:, :)
+        integer :: st
 
         nx = size(data_mat, 1)
         ny = size(data_mat, 2)
+
+        ! GPU 后端: gpu_fft_available 是编译期常量, 非 GPU 构建整段被折叠;
+        ! 小矩阵 (元素数低于 GPUFFT_MIN_N2D) 单次往返传输不划算, 直接走 CPU
+        if (gpu_fft_available) then
+            if (nx * ny >= GPUFFT_MIN_N2D) then
+                if (gpu_fft_ready() .and. is_contiguous(data_mat)) then
+                    ! stat 是 intent(out) (进入即未定义): 预置为失败码, 被调方成功时必须改写
+                    st = GPUFFT_ERR_EXEC
+                    call gpu_fft2d_cufft(data_mat, nx, ny, isign, st)
+                    if (st == GPUFFT_OK) return
+                end if
+            end if
+        end if
+
         allocate(temp(ny, nx))
 
-        ! GPU/OpenACC: 全程驻留设备 (单 data 区域), 列级并行 = 每列一个
-        ! seq 型 1D FFT (fft_1d 带 !\$acc routine seq), 转置为双指令块卸载;
-        ! OpenMP 构建不受影响 (acc 指令即注释)
-        !$acc data copyin(data_mat) copyout(data_mat)
+        ! CPU 路径: OpenMP 列并行 + 分块转置 (单核构建指令即注释)
 
         ! 1. 对所有列做 1D FFT (沿 Fortran 列主序连续内存访问)
         !$omp parallel do schedule(static)
-        !$acc parallel loop
         do i = 1, ny
-            call fft_1d(data_mat(:, i), isign)
+            call fft_1d_cpu(data_mat(:, i), isign)
         end do
-        !$acc end parallel loop
         !$omp end parallel do
 
-        ! 2. 矩阵转置: 行转化为列 (分块; OpenMP 块并行 / acc 块卸载, 双指令)
-        !$acc parallel loop collapse(2) private(i0, j0, i, j, ni, nj)
+        ! 2. 矩阵转置: 行转化为列 (分块; OpenMP 块并行)
         !$omp parallel do collapse(2) schedule(static) private(i0, j0, i, j, ni, nj)
         do j0 = 1, nx, bs
             do i0 = 1, ny, bs
@@ -575,25 +614,23 @@ contains
                 end do
             end do
         end do
-        !$acc end parallel loop
         !$omp end parallel do
 
         ! 3. 对转置后的矩阵所有列做 1D FFT (对原始矩阵的行做变换)
         !$omp parallel do schedule(static)
-        !$acc parallel loop
         do i = 1, nx
-            call fft_1d(temp(:, i), isign)
+            call fft_1d_cpu(temp(:, i), isign)
         end do
-        !$acc end parallel loop
         !$omp end parallel do
 
-        ! 4. 转置还原 (分块)
-        !$acc parallel loop collapse(2) private(i0, j0, i, j, ni, nj)
+        ! 4. 转置还原 (分块): data_mat(i, j) = temp(j, i), i <= nx, j <= ny
+        !    (循环界曾与第 2 步同写为 j<=nx / i<=ny: 方阵时对称无事,
+        !     非方阵越界写内存 —— tests/test_fft2d.f90 的长方形状覆盖此路径)
         !$omp parallel do collapse(2) schedule(static) private(i0, j0, i, j, ni, nj)
-        do j0 = 1, nx, bs
-            do i0 = 1, ny, bs
-                nj = min(bs, nx - j0 + 1)
-                ni = min(bs, ny - i0 + 1)
+        do j0 = 1, ny, bs
+            do i0 = 1, nx, bs
+                nj = min(bs, ny - j0 + 1)
+                ni = min(bs, nx - i0 + 1)
                 do j = j0, j0 + nj - 1
                     do i = i0, i0 + ni - 1
                         data_mat(i, j) = temp(j, i)
@@ -601,39 +638,9 @@ contains
                 end do
             end do
         end do
-        !$acc end parallel loop
         !$omp end parallel do
         deallocate(temp)
-        !$acc end data
     end subroutine fft_2d
-
-    !> \brief 分块转置 b = a^T (缓存友好; 编译 OpenMP 时块循环并行)
-    !> \details fft_2d 的转置步骤原为串行 `transpose()` 内在函数, 在
-    !>          OpenMP 扩展测量中成为 Amdahl 瓶颈 (1->20 线程仅 2.7 倍);
-    !>          分块 (block size 32) 转置同时改善缓存局部性, 并暴露
-    !>          块级并行维度 (collapse(2))。
-    subroutine transpose_blocked(a, b)
-        complex(dp), intent(in) :: a(:, :)
-        complex(dp), intent(out) :: b(:, :)
-        integer, parameter :: bs = 32
-        integer :: i0, j0, i, j, nx, ny, ni, nj
-
-        nx = size(a, 1)
-        ny = size(a, 2)
-        !$omp parallel do collapse(2) schedule(static) private(i0, j0, i, j, ni, nj)
-        do j0 = 1, nx, bs
-            do i0 = 1, ny, bs
-                nj = min(bs, nx - j0 + 1)
-                ni = min(bs, ny - i0 + 1)
-                do j = j0, j0 + nj - 1
-                    do i = i0, i0 + ni - 1
-                        b(i, j) = a(j, i)
-                    end do
-                end do
-            end do
-        end do
-        !$omp end parallel do
-    end subroutine transpose_blocked
 
     !> \brief 通用实方阵求逆（Gauss-Jordan 全主元消去法，零外部依赖）
     subroutine inv_real_matrix(n, a, a_inv, stat)

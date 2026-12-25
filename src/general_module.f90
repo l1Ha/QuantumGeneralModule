@@ -23,6 +23,8 @@ module general_module
     use mod_hermite_dvr
     use mod_arnoldi
     use mod_quantum_hardware
+    use mod_gpu_fft
+    use mod_gpu_blas
     use mod_interpolation
     use mod_photofragment_flux
     use mod_open_quantum
@@ -385,7 +387,7 @@ module general_module
 
     ! 和积哈密顿量与矩阵自由作用 (Sum-of-Products - SOP, 第18.1节)
     public :: sop_term_1d_t, sop_hamiltonian_3d_t
-    public :: init_sop_hamiltonian_3d, destroy_sop_hamiltonian_3d, sop_apply_3d
+    public :: init_sop_hamiltonian_3d, destroy_sop_hamiltonian_3d, sop_apply_3d, SOP_GPU_MIN_N
 
     ! 张量列车与矩阵乘积态 (Tensor Train - TT / MPS, 第18.3节)
     public :: tt_tensor_3d_t
@@ -398,5 +400,18 @@ module general_module
     ! 非对称 Arnoldi 与复 Schur 分解 (General Eigenpairs, 路线图 15.10)
     public :: arnoldi_factorize, hessenberg_schur, hessenberg_eigenvectors
     public :: dense_hessenberg_reduce, arnoldi_general_eigenpairs
+
+    ! 量子电路模拟器 (Quantum Hardware Emulator, 第 14.1 节)
+    public :: qhw_penning_result_t, qhw_penning_on_circuit, qhw_complex_potential_circuit
+    public :: QHW_GPU_MIN_N
+
+    ! cuFFT GPU FFT 后端 (第 8.7 节; gpu_fft_available 为编译期常量)
+    public :: gpu_fft_available, gpu_fft_ready, gpu_device_present, gpu_acc_build, gpu_fft_transform_count
+    public :: gpu_fft1d_cufft, gpu_fft2d_cufft
+    public :: gpublas_available, gpublas_dgemm, gpublas_dgemm_batched, GPUBLAS_OK
+    public :: GPUBLAS_ERR_NOT_BUILT, GPUBLAS_ERR_NO_DEVICE, GPUBLAS_ERR_HANDLE, GPUBLAS_ERR_ARG
+    public :: GPUBLAS_ERR_NOT_PRESENT, GPUBLAS_ERR_EXEC
+    public :: GPUFFT_OK, GPUFFT_ERR_NOT_BUILT, GPUFFT_ERR_NO_DEVICE, GPUFFT_ERR_PLAN, GPUFFT_ERR_EXEC
+    public :: GPUFFT_MIN_N1D, GPUFFT_MIN_N2D
 
 end module general_module

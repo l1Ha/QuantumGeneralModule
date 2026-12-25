@@ -22,11 +22,13 @@ cd "$DIR"
 # 确保静态库与本次构建标志一致: 避免与 OPENMP=1 构建的库混链
 # (OpenMP 目标文件引用 GOMP_* 符号, 无 -fopenmp 链接会未定义)
 NJOBS="${TEST_JOBS:-$( (nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null) || echo 1)}"
-FFLAGS="-O2 -fPIC -ffree-line-length-none -cpp"
-if [ "${OPENMP:-0}" = "1" ]; then
+# 编译器与标志: 默认 gfortran; GM_FC / GM_FFLAGS 可整体覆盖 (GPU 构建回归)
+FC="${GM_FC:-gfortran}"
+FFLAGS="${GM_FFLAGS:--O2 -fPIC -ffree-line-length-none -cpp}"
+if [ "${OPENMP:-0}" = "1" ] && [ -z "${GM_FFLAGS:-}" ]; then
     FFLAGS="$FFLAGS -fopenmp"
 fi
-export FFLAGS
+export FFLAGS FC
 echo "[0/1] Rebuilding module archive with consistent flags..."
 FFLAGS="$FFLAGS" bash "$DIR/../scripts/compile_modules.sh" "$SRC_DIR" "$NJOBS"
 ar rcs "$SRC_DIR"/libgeneral_module.a "$SRC_DIR"/*.o
@@ -73,7 +75,7 @@ EXAMPLES=(
 for ex in "${EXAMPLES[@]}"; do
     echo ""
     echo ">> Building & Running $ex..."
-    gfortran $FFLAGS -I"$SRC_DIR" "$ex.f90" "$SRC_DIR"/libgeneral_module.a -o "$ex"
+    "${FC:-gfortran}" $FFLAGS -I"$SRC_DIR" "$ex.f90" "$SRC_DIR"/libgeneral_module.a -o "$ex"
     "./$ex"
     rm -f "$ex"
 done
