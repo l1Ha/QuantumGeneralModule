@@ -58,6 +58,10 @@ tmp/
 !docs/qr/*.png
 !docs/figures/*.png
 
+# Keep benchmark / regression raw logs (provenance of metrics.json) and manuscript figures
+!benchmarks/results/**/*.log
+!paper/figures/*.png
+
 # LaTeX build intermediates
 docs/*.aux
 docs/*.toc

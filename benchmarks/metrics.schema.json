@@ -1,0 +1,887 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/l1Ha/QuantumGeneralModule/main/benchmarks/metrics.schema.json",
+  "title": "GeneralModule benchmark metrics",
+  "description": "Schema for benchmarks/metrics.json, produced by benchmarks/build_metrics.py from the raw logs written by benchmarks/run_server_benchmarks.sh. Every numerical value is copied from a raw log; nothing is interpolated or estimated. Times are milliseconds unless the key says otherwise.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at_utc",
+    "units",
+    "provenance",
+    "dispatch_thresholds"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "title": {
+      "type": "string"
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generator": {
+      "type": "string"
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string"
+        },
+        "gflops": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "code_repository",
+        "node_state",
+        "raw_results_dir",
+        "raw_file_sha256"
+      ],
+      "properties": {
+        "code_repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "code_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Git commit of the benchmarked source; null if not recorded."
+        },
+        "benchmark_script": {
+          "type": "string"
+        },
+        "benchmark_date_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "gpu": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "nvidia-smi name/driver/memory/clock/compute-capability strings."
+        },
+        "cpu": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "lscpu fields."
+        },
+        "software": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "gpu_state": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Per-benchmark '<name>:gpu_state_before' strings: gpu_utilization_percent, other_compute_processes, load1."
+        },
+        "node_state": {
+          "type": "object",
+          "description": "Session-level state of the shared node.",
+          "properties": {
+            "gpu_idle_at_start": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "true if, when the session started, GPU utilization was <= 10% and no other compute process was resident."
+            },
+            "cpu_quiet_at_start": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "true if the node's 1-minute load was <= max_load1_requested when the session started."
+            },
+            "idle_window": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "the script's quiet-window verdict (GPU idle AND load <= max_load1)."
+            },
+            "window_state": {
+              "type": "string"
+            },
+            "gpu_utilization_percent_at_start": {
+              "type": "string"
+            },
+            "other_gpu_processes_at_start": {
+              "type": "string"
+            },
+            "load1_at_start": {
+              "type": "string"
+            },
+            "load1_at_start_is_below_core_count": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "load1_before_cpu_benchmarks": {
+              "type": "string"
+            },
+            "max_load1_requested": {
+              "type": "integer"
+            },
+            "gpu_contended_benchmarks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "benchmarks that started while another compute process was resident or GPU utilization exceeded 10%."
+            },
+            "gpu_idle_benchmarks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "gpu_idle_at_start"
+          ]
+        },
+        "timing_protocol": {
+          "type": "string"
+        },
+        "raw_results_dir": {
+          "type": "string",
+          "description": "Repository path of the copied raw logs (benchmarks/results/<session>)."
+        },
+        "raw_file_sha256": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "dispatch_thresholds": {
+      "type": "object",
+      "description": "Size thresholds at which the public entry points switch to the device path.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "value",
+          "meaning"
+        ],
+        "properties": {
+          "value": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "meaning": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "regression": {
+      "type": "object",
+      "description": "Counts taken from regression logs passed with --regression LABEL=LOG.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "log",
+          "pass_assertion_lines",
+          "fail_assertion_lines",
+          "all_passed_banner"
+        ],
+        "properties": {
+          "log": {
+            "type": "string"
+          },
+          "pass_assertion_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fail_assertion_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "all_passed_banner": {
+            "type": "boolean"
+          },
+          "suites_compiled_line": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "sop_apply_3d": {
+      "type": "object",
+      "required": [
+        "rows"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "openmp_threads": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n1",
+              "n2",
+              "n3",
+              "points",
+              "gflop_per_call",
+              "device_cublas_ms"
+            ],
+            "properties": {
+              "n1": {
+                "type": "integer"
+              },
+              "n2": {
+                "type": "integer"
+              },
+              "n3": {
+                "type": "integer"
+              },
+              "points": {
+                "type": "integer"
+              },
+              "terms": {
+                "type": "integer"
+              },
+              "gflop_per_call": {
+                "type": "number"
+              },
+              "device_cublas_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "device_cublas_gflops": {
+                "type": "number"
+              },
+              "device_acc_fallback_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "device_acc_fallback_gflops": {
+                "type": "number"
+              },
+              "rel_diff_device_vs_host": {
+                "type": "number"
+              },
+              "host_serial_nvfortran_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "host_serial_nvfortran_gflops": {
+                "type": "number"
+              },
+              "host_gfortran_openmp32_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "host_gfortran_openmp32_gflops": {
+                "type": "number"
+              },
+              "host_gfortran_1thread_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "host_gfortran_1thread_gflops": {
+                "type": "number"
+              },
+              "host_nvfortran_openmp32_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "host_nvfortran_openmp32_gflops": {
+                "type": "number"
+              },
+              "speedup_cublas_vs_gfortran_openmp32": {
+                "type": "number"
+              },
+              "speedup_cublas_vs_host_serial_nvfortran": {
+                "type": "number"
+              },
+              "speedup_cublas_vs_acc_fallback": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cublas_kernels": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n"
+            ],
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "acc_access_micro_64cubed": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "variant",
+              "operands",
+              "us_per_call"
+            ],
+            "properties": {
+              "variant": {
+                "type": "string"
+              },
+              "operands": {
+                "type": "string"
+              },
+              "us_per_call": {
+                "type": "number"
+              },
+              "sum_o": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fft": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "build_thresholds": {
+          "type": "object"
+        },
+        "fft_1d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "ms_per_call"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "fft_2d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "m",
+              "ms_per_call"
+            ],
+            "properties": {
+              "m": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fft_cpu_gfortran_openmp": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "build_thresholds": {
+          "type": "object"
+        },
+        "fft_1d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "ms_per_call"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "fft_2d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "m",
+              "ms_per_call"
+            ],
+            "properties": {
+              "m": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fft_cpu_gfortran_1thread": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "build_thresholds": {
+          "type": "object"
+        },
+        "fft_1d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "ms_per_call"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "fft_2d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "m",
+              "ms_per_call"
+            ],
+            "properties": {
+              "m": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fft_cpu_nvfortran_openmp": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "build_thresholds": {
+          "type": "object"
+        },
+        "fft_1d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "ms_per_call"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "fft_2d": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "m",
+              "ms_per_call"
+            ],
+            "properties": {
+              "m": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "integer"
+              },
+              "ms_per_call": {
+                "type": "number"
+              },
+              "roundtrip_rel_err": {
+                "type": "number"
+              },
+              "canary_ms": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "qhw": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "n_steps": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "host_ms_per_step",
+              "dev_ms_per_step"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "host_ms": {
+                "type": "number"
+              },
+              "host_ms_per_step": {
+                "type": "number"
+              },
+              "dev_ms": {
+                "type": "number"
+              },
+              "dev_ms_per_step": {
+                "type": "number"
+              },
+              "rel_diff_dev_host": {
+                "type": "number"
+              },
+              "p_surv": {
+                "type": "number"
+              },
+              "abs_c_end": {
+                "type": "number"
+              },
+              "p_step_min": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "qhw_cpu_gfortran_openmp": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "n_steps": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "host_ms_per_step",
+              "dev_ms_per_step"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "host_ms": {
+                "type": "number"
+              },
+              "host_ms_per_step": {
+                "type": "number"
+              },
+              "dev_ms": {
+                "type": "number"
+              },
+              "dev_ms_per_step": {
+                "type": "number"
+              },
+              "rel_diff_dev_host": {
+                "type": "number"
+              },
+              "p_surv": {
+                "type": "number"
+              },
+              "abs_c_end": {
+                "type": "number"
+              },
+              "p_step_min": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "qhw_cpu_gfortran_1thread": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "n_steps": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "host_ms_per_step",
+              "dev_ms_per_step"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "host_ms": {
+                "type": "number"
+              },
+              "host_ms_per_step": {
+                "type": "number"
+              },
+              "dev_ms": {
+                "type": "number"
+              },
+              "dev_ms_per_step": {
+                "type": "number"
+              },
+              "rel_diff_dev_host": {
+                "type": "number"
+              },
+              "p_surv": {
+                "type": "number"
+              },
+              "abs_c_end": {
+                "type": "number"
+              },
+              "p_step_min": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "qhw_cpu_nvfortran_openmp": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "n_steps": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "host_ms_per_step",
+              "dev_ms_per_step"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "host_ms": {
+                "type": "number"
+              },
+              "host_ms_per_step": {
+                "type": "number"
+              },
+              "dev_ms": {
+                "type": "number"
+              },
+              "dev_ms_per_step": {
+                "type": "number"
+              },
+              "rel_diff_dev_host": {
+                "type": "number"
+              },
+              "p_surv": {
+                "type": "number"
+              },
+              "abs_c_end": {
+                "type": "number"
+              },
+              "p_step_min": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bench_gpu": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    },
+    "additional_sessions": {
+      "type": "object",
+      "description": "Measurement sets that did not come from run_server_benchmarks.sh, keyed by session id. Each carries its own provenance object; a 'transcribed_interactive_session' was copied from console output by the agent and is secondary evidence.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "kind",
+          "provenance"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
