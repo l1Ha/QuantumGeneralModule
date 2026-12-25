@@ -171,7 +171,7 @@ program test_laser_rovibrational_control
     end do
 
     print '(A)', " Final Rovibrational State Populations P(v, J):"
-    print '(A10, 4A12)', "v \ J", "J = 0", "J = 1", "J = 2", "J = 3"
+    print '(A10, 4A12)', "v "//achar(92)//" J", "J = 0", "J = 1", "J = 2", "J = 3"
     print '(A)', "------------------------------------------------------------"
     do v = 0, v_max
         print '(A6, I2, 4F12.5)', "  v = ", v, (pop_matrix(v, j), j = 0, j_max)

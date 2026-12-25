@@ -71,7 +71,7 @@ program ex35_rixs_core_level_spectroscopy
     print '(A)', ""
     print '(A)', " 3. 2D RIXS Map Cross Section Matrix (Loss vs w1):"
     call calc_rixs_2d_map(sys, 5, w_scan, 5, loss_scan, rixs_2d)
-    print '(A)', "    Loss (eV) \\ w1(eV) |  930.5  |  931.0  |  931.5  |  932.0  |  932.5 "
+    print '(A)', "    Loss (eV) "//achar(92)//" w1(eV) |  930.5  |  931.0  |  931.5  |  932.0  |  932.5 "
     print '(A)', "   ------------------------------------------------------------------"
     do il = 1, 5
         print '(4X, F6.2, 12X, 5(F8.3, 1X))', loss_scan(il), (rixs_2d(il, iw), iw = 1, 5)

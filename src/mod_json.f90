@@ -145,28 +145,33 @@ contains
         character(len=*), intent(in) :: s
         integer :: i, code
         character(len=1) :: c
+        ! 反斜杠用 achar(92) 拼接, 源码里不写反斜杠字面量: C 预处理器把
+        ! 单个反斜杠的字符字面量当作转义引号 (nvfortran -Mpreprocess 报
+        ! Unmatched quote), 且 nvfortran 默认在字符串内解释转义序列,
+        ! 会使这里的 JSON 转义序列变成真控制字符
+        character(len=1), parameter :: BS = achar(92)
         character(len=6) :: esc
         do i = 1, len(s)
             c = s(i:i)
             code = iachar(c)
             select case (c)
             case ('"')
-                call put(w, '\"')
-            case ('\')
-                call put(w, '\\')
+                call put(w, BS//'"')
+            case (BS)
+                call put(w, BS//BS)
             case (achar(8))
-                call put(w, '\b')
+                call put(w, BS//'b')
             case (achar(9))
-                call put(w, '\t')
+                call put(w, BS//'t')
             case (achar(10))
-                call put(w, '\n')
+                call put(w, BS//'n')
             case (achar(12))
-                call put(w, '\f')
+                call put(w, BS//'f')
             case (achar(13))
-                call put(w, '\r')
+                call put(w, BS//'r')
             case default
                 if (code < 32) then
-                    write (esc, '("\u00", I2.2)') code
+                    write (esc, '("'//BS//'u00", I2.2)') code
                     call put(w, esc)
                 else
                     call put(w, c)

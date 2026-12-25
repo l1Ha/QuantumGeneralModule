@@ -9,6 +9,9 @@ program test_toml_io
     use general_module
     implicit none
 
+    ! 反斜杠: 源码不写反斜杠字面量 (nvfortran 一律把它当转义符, -Mnobackslash 亦无效)
+    character(len=1), parameter :: BS = achar(92)
+
     integer :: n_tests = 0, n_passed = 0
 
     call print_banner("GeneralModule: TOML Record Writer Test", 60)
@@ -26,7 +29,7 @@ program test_toml_io
 
         call toml_init(w)
         call toml_add_string(w, "module", "mod_toml")
-        call toml_add_string(w, "escape_test", 'quote " backslash \ tab'//achar(9)//'ok')
+        call toml_add_string(w, "escape_test", 'quote " backslash '//BS//' tab'//achar(9)//'ok')
         call toml_add_int(w, "n_grid", 16)
         call toml_add_real(w, "saddle_energy_Eh", -0.153705_dp)
         call toml_add_real(w, "pi", 3.141592653589793_dp)
@@ -108,13 +111,13 @@ program test_toml_io
         character(len=64) :: tricky
         logical :: ok
 
-        tricky = 'a"b\c'//achar(9)//achar(8)//'d'
+        tricky = 'a"b'//BS//'c'//achar(9)//achar(8)//'d'
         call toml_init(w)
         call toml_add_string(w, "k", trim(tricky))
         txt = toml_get_text(w)
         call toml_finalize(w)
         ! 期望: k = "a\"b\\c\t\bd"
-        ok = (index(txt, 'k = "a\"b\\c\t\bd"') > 0)
+        ok = (index(txt, 'k = "a'//BS//'"b'//BS//BS//'c'//BS//'t'//BS//'bd"') > 0)
         n_tests = n_tests + 1
         if (ok) then
             n_passed = n_passed + 1
