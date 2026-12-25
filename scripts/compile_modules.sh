@@ -17,6 +17,14 @@
 # ==============================================================================
 set -u
 
+# ---- 自调用路径先转成绝对路径 (必须在任何 cd 之前): worker 靠 bash "$SELF" 自调用,
+# 相对的 $0 在 cd 进源目录后失效, 全部 worker 失败并被误报成
+# "Cannot open MODULE file" (实际是找不到脚本)
+case "$0" in
+    */*) SELF="$(cd "${0%/*}" 2>/dev/null && pwd)/${0##*/}" ;;
+    *)    SELF="$PWD/$0" ;;
+esac
+
 # ---- 构建产物卫生 (非 worker 模式): 清除源目录中遗留的 *.mod ----
 # gfortran 优先搜索源文件所在目录的 .mod, 陈旧文件会遮蔽本脚本生成的模块,
 # 造成 "Symbol has no IMPLICIT type" 类假编译错误 (曾两次踩坑)。
@@ -28,16 +36,25 @@ if [ "${1:-}" != "--compile-one" ] && [ -n "${1:-}" ]; then
     rm -f ./mod_*.mod ./general_module.mod 2>/dev/null || true
     # 编译始终在源目录内进行 (CWD 即 .mod 落点与首选搜索位置)
     cd "$1" || exit 1
+    # 位置参数换成绝对路径: cd 之后相对的 <src_dir> 已失效 —— 相对路径 (如 make 传的
+    # src) 曾让本脚本静默输出 "compiled 0 modules", make 再把陈旧 .o 打包进库
+    set -- "$PWD" "${2-}"
 fi
 
 FC="${FC:-gfortran}"
+# nvfortran: 预处理开关是 -Mpreprocess (gfortran 为 -cpp); 无 -fPIC 也能产出位置无关目标
 FFLAGS="${FFLAGS:--O2 -fPIC -cpp}"
 
 # ---- 单文件 worker 模式 (由 xargs 调用; 必须先于任何其他逻辑) ----------------
 if [ "${1:-}" = "--compile-one" ]; then
     SRC_DIR_W="${2:?}"; f_W="${3:?}"; mark_W="${4:-}"
+    # 模块输出目录: gfortran -J <dir> / NVHPC nvfortran -module <dir>
+    case "$(basename "$FC")" in
+        nvfortran|pgf90|pgfortran) MODFLAG=(-module "$SRC_DIR_W") ;;
+        *) MODFLAG=(-J "$SRC_DIR_W") ;;
+    esac
     # shellcheck disable=SC2086
-    if "$FC" $FFLAGS -I"$SRC_DIR_W" -J"$SRC_DIR_W" -c "$f_W" -o "${f_W%.f90}.o"; then
+    if "$FC" $FFLAGS -I"$SRC_DIR_W" "${MODFLAG[@]}" -c "$f_W" -o "${f_W%.f90}.o"; then
         if [ -n "$mark_W" ]; then
             : > "$mark_W/$(basename "$f_W").ok"
         fi
@@ -57,7 +74,11 @@ if [ "${2:-}" != "" ]; then
 else
     NJOBS="$( (nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null) || echo 1)"
 fi
-SELF="$0"
+# 模块输出目录标志 (与 worker 分支一致): gfortran -J / nvfortran -module
+case "$(basename "$FC")" in
+    nvfortran|pgf90|pgfortran) MODFLAG=(-module "$SRC_DIR") ;;
+    *) MODFLAG=(-J "$SRC_DIR") ;;
+esac
 
 # 清理旧产物, 健康起点: 成功文件必然在本脚本运行期间生成
 rm -f "$SRC_DIR"/*.o "$SRC_DIR"/*.mod
@@ -68,6 +89,10 @@ for f in "$SRC_DIR"/mod_*.f90 "$SRC_DIR"/general_module.f90; do
     [ -e "$f" ] && pending+=("$f")
 done
 n_total="${#pending[@]}"
+if [ "$n_total" -eq 0 ]; then
+    echo "[compile_modules] FAILED: no module sources (mod_*.f90 / general_module.f90) under $SRC_DIR" >&2
+    exit 1
+fi
 
 MARK="$(mktemp -d)"
 trap 'rm -rf "$MARK"' EXIT
@@ -95,7 +120,7 @@ while [ "${#pending[@]}" -gt 0 ]; do
         # 无进展: 逐文件详细编译, 编译器原始错误直接呈现并转发为公开注解
         echo "[compile_modules] no progress in wave $wave; compiling remaining files verbosely..." >&2
         for f in "${next[@]}"; do
-            if ! cerr="$("$FC" $FFLAGS -I"$SRC_DIR" -J"$SRC_DIR" -c "$f" -o "${f%.f90}.o" 2>&1)"; then
+            if ! cerr="$("$FC" $FFLAGS -I"$SRC_DIR" "${MODFLAG[@]}" -c "$f" -o "${f%.f90}.o" 2>&1)"; then
                 echo "[compile_modules] FAILED: $f" >&2
                 echo "$cerr" >&2
                 if [ -n "${GITHUB_ACTIONS:-}" ]; then
