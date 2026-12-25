@@ -1,0 +1,8 @@
+[bench_cublas_kernels] K1 = single GEMM, K2 = batched GEMM (n batches), K3 = accumulate GEMM; min of 6
+     n      K1_us   K1_TF/s     K2_us   K2_TF/s     K3_us   K3_TF/s   relerr_K1  relerr_K2  relerr_K3
+  n=   32       13.0     0.161       20.0     0.105       13.0     0.161   3.96E-16   4.06E-16   3.89E-16
+  n=   48       15.0     0.708       22.0     0.483       15.0     0.708   6.45E-16   5.32E-16   5.35E-16
+  n=   64       21.0     1.598       24.0     1.398       17.0     1.974   8.56E-16   4.66E-16   4.70E-16
+  n=   96       36.0     4.719       39.0     4.356       32.0     5.308   9.43E-16   8.64E-16   6.07E-16
+  n=  128       58.0     9.256       62.0     8.659       59.0     9.100   1.24E-15   6.62E-16   6.91E-16
+[bench_cublas_kernels] done

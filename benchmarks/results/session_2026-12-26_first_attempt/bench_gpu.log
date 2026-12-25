@@ -1,0 +1,10 @@
+[bench] gpu_fft_available= T  gpu_fft_ready= T
+[canary] 12.8 GiB stream:     21.777 ms
+[canary] 12.8 GiB stream:     21.880 ms
+SOP 3D n=  48 M= 8  t=    0.5150 ms
+[canary] 12.8 GiB stream:     21.860 ms
+FFT n=  4194304  t= 1035.6800 ms
+FFT2D 4096^2  t=   30.5963 ms
+[observe] SOP   sum(vout)        =  3.704959E+05
+[observe] FFT1D roundtrip rel err=  1.328887E-13
+[observe] FFT2D roundtrip rel err=  3.746471E-15

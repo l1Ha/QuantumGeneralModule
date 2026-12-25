@@ -3,7 +3,7 @@
 [![CI](https://github.com/l1Ha/QuantumGeneralModule/actions/workflows/ci.yml/badge.svg)](https://github.com/l1Ha/QuantumGeneralModule/actions/workflows/ci.yml)
 [![Fortran 2008](https://img.shields.io/badge/Fortran-2008-734f96.svg)](https://fortran-lang.org/)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Tests: 430/430 Pass](https://img.shields.io/badge/Tests-430%2F430%20Pass%20(100%25)-brightgreen.svg)](tests/)
+[![Tests: 623/623 Pass](https://img.shields.io/badge/Tests-623%2F623%20Pass%20(100%25)-brightgreen.svg)](tests/)
 [![Literature: 42 Topics](https://img.shields.io/badge/Literature-46%20Topics%20(PRL%2FPRA%2FRMP%2FScience%2FNature)-blue.svg)](LITERATURE.md)
 
 `GeneralModule` 是一个面向超快强场物理、分子光物理、前沿量子散射与表面动力学模拟的现代化通用科学计算算法库。该库遵循严格的 **Fortran 2008 规范**，具备高数值精度、零外部动态库强依赖、模块化架构与出色的 AI Agent 友好性。
@@ -25,11 +25,17 @@
    - 附带标准 Python 伴侣分析包 `pygenmod`，无缝衔接参数预计算、波包与散射长度可视化、Breit-Rabi 能级图、发表级绘图（含一键动力学出图流水线 `plot_rovibrational_dynamics.py`）。
    - 教科书《量子动力学数值计算》内嵌的 43 幅计算结果图（角动量选择定则热图、H3 LEPS 势能面与 IRC、Lindblad 弛豫、Mollow 三重峰、DVR 谱收敛、split-operator 波包传播、HHG 高次谐波谱、QR 收敛阶与差分步长标定、分子排列复苏、Hönl–London P/R 支强度包络与垂直带 Q 支指纹、散射长度、Wigner 时延与 Levinson 定理、Breit-Rabi、Feshbach、QCT 不透明度、Smolyak 稀疏网格、折合质量矩阵、Hermite-DVR 节点权重与四次非谐振子谱收敛、CAP 复谱的非对称 Arnoldi 收敛等）全部由 `docs/generate_figures.py` 一键真实前向模拟生成，零手工修饰。
 5. **全自动 CI/CD 持续集成**
-   - 内置 GitHub Actions 跨平台持续集成（Ubuntu / macOS），全自动化执行 62 大测试套件（604 个单元断言 100% 通过）与 36 大物理应用工程算例。
+   - 内置 GitHub Actions 跨平台持续集成（Ubuntu / macOS），全自动化执行 63 大测试套件（623 个单元断言 100% 通过）与 36 大物理应用工程算例。
 6. **服务器级高性能与多核硬件加速 (HPC & Multi-Core Ready)**
-   - 构建与测试流水线全面并行化：模块编译采用依赖自愈的并行编译器（`scripts/compile_modules.sh`，63 个模块约 3.5 秒），测试套件以 `xargs -P` 并行执行（`TEST_JOBS` 可调），全量回归在 20 核服务器上仅需约 7 秒（OPENMP=1 构建）；CI 同时回归串行与 OpenMP 两条构建路径。
+   - 构建与测试流水线全面并行化：模块编译采用依赖自愈的并行编译器（`scripts/compile_modules.sh`，65 个模块按依赖波次并行编译），测试套件以 `xargs -P` 并行执行（`TEST_JOBS` 可调），全量回归的墙钟时间由最慢套件决定（`test_polyatomic_vib` 约 40 秒）；CI 同时回归串行与 OpenMP 两条构建路径。
    - 核心计算密集模块（2D 分裂算符波包传播、2D FFT、DVR 动能矩阵构造、Penning 碰撞截面、RIXS 2D 强度谱、ATAS 瞬态吸收光谱、两电子库仑三体变分求积、SOP 逐维张量缩并与 TT 稠密还原、QCT 轨迹系综）内嵌标准 OpenMP 哨兵指令，支持零依赖单核运行与 `make OPENMP=1` / `cmake -DENABLE_OPENMP=ON` 服务器多核多线程加速。
    - Python 伴侣包 `pygenmod` 的 QCT 轨迹系综（`run_qct_ensemble`）支持进程级多核并发（`n_workers=-1` 自动侦测并打满服务器核心）；Fortran 侧 `mod_qct_dynamics` 的系综循环同样支持 OpenMP 多线程（10 万条 H+H2 轨迹 20 线程加速约 13 倍）。两侧均采用每轨迹独立确定性种子流设计（种子由全局轨迹索引导出），任意线程/进程数下结果逐位可复现。
+7. **可选 GPU 后端 (NVIDIA; OpenACC + cuFFT + cuBLAS)**
+   - `make GPU=1 FC=nvfortran`（或 `cmake -DENABLE_GPU=ON`）编入三条 GPU 路径：`fft_1d` / `fft_2d` 的 cuFFT 后端（`mod_gpu_fft`）、`sop_apply_3d` 的 cuBLAS 逐维缩并路径（`mod_gpu_blas`；未链接 cuBLAS 时退到手写 OpenACC 核），以及量子电路传播器的设备驻留循环（`mod_quantum_hardware`）。
+   - 调度是显式的：编译期常量（后端是否编入）+ 运行时设备探测 + 规模阈值（`GPUFFT_MIN_N1D` / `GPUFFT_MIN_N2D` / `SOP_GPU_MIN_N` / `QHW_GPU_MIN_N`）；低于阈值或无设备时走原 CPU/OpenMP 路径。`use_gpu=` 可强制任一路径，测试套件据此做设备-主机一致性断言。
+   - 非 GPU 构建（gfortran，或未加 `-acc` 的 nvfortran）中上述模块编译为显式回退壳：直呼返回非零状态码或 `error stop`，绝不静默返回未计算的数据。
+   - 测试直接断言"设备路径确实执行"（cuFFT 变换计数）而不是靠计时推断；`python3 scripts/audit_stat.py src` 静态审计全部 `intent(out)` 状态码哑元（成功路径未赋值的状态码会让调用方读到残值）。
+   - 实测数据、一键复现脚本与踩坑记录见 `benchmarks/GPU_RESULTS.md`、`benchmarks/metrics.json` 与 `benchmarks/run_server_benchmarks.sh`。
 
 ---
 
@@ -44,7 +50,7 @@ GeneralModule/
 ├── CMakeLists.txt                 # CMake 跨平台构建系统
 ├── README.md                      # 本文档
 ├── .gitignore                     # Git 忽略规则
-├── src/                           # 核心 Fortran 源代码 (53 核心模块 + 1 聚合入口)
+├── src/                           # 核心 Fortran 源代码 (64 个模块 + 1 聚合入口)
 │   ├── mod_constants.f90          # 1. 物理常数与各单位 a.u. 双向转换
 │   ├── mod_special_functions.f90  # 2. 勒让德、Wigner 3j/6j/9j、CG半整数代数、转动偶极/取向矩阵元
 │   ├── mod_linear_algebra.f90     # 3. 对称矩阵本征求解 (EISPACK TRED2/TQL2)、实/复方阵求逆、1D/2D FFT
@@ -94,8 +100,23 @@ GeneralModule/
 │   ├── mod_relativistic_atomic.f90     # 47. 相对论原子结构、径向狄拉克方程、精细结构分裂 (Cs D1/D2) 与核心极化模型势
 │   ├── mod_resonant_xray_scattering.f90 # 48. 共振非弹性 X 射线散射 (RIXS)、Kramers-Heisenberg 二阶截面、XAS/XES 与 Huang-Rhys 振动级数
 │   ├── mod_penning_associative_ionization.f90 # 49. 亚稳态原子潘宁电离与缔合化学电离动力学、光学势自电离宽度、PIES 电子发射能谱与自旋抑制
-│   └── general_module.f90          # 顶层聚合入口模块 (use general_module, 49 大核心物理模块)
-├── tests/                          # 自动化单元测试套件 (62 个套件，100% 全部通过，604/604 断言)
+│   ├── mod_gpu_fft.f90                 # 50. cuFFT GPU FFT 后端 (1D/2D; 仅 nvfortran+OpenACC 构建含实现体, 否则为显式回退壳)
+│   ├── mod_gpu_blas.f90                # 51. cuBLAS 双精度 GEMM 后端 (单次 / 步幅批量; 仅 -DGM_HAVE_CUBLAS 构建含实现体)
+│   ├── mod_sop_hamiltonian.f90         # 52. 和积哈密顿量 (SOP): 3D 张量-矩阵逐维缩并, 主机 OpenMP / 设备 cuBLAS·OpenACC 双路径
+│   ├── mod_tensor_train.f90            # 53. 张量列车 / 矩阵乘积态 (TT/MPS) 稠密还原与张量缩并
+│   ├── mod_sparse_grid.f90             # 54. Smolyak 稀疏网格求积
+│   ├── mod_quantum_hardware.f90        # 55. 量子电路上的潘宁电离动力学 (复势分裂算符电路模拟; 设备驻留传播)
+│   ├── mod_krylov_propagator.f90       # 56. Lanczos 短迭代 Krylov 传播器 (SIL)
+│   ├── mod_arnoldi.f90                 # 57. 非对称 Arnoldi 迭代与复 Schur 分解
+│   ├── mod_hermite_dvr.f90             # 58. Hermite DVR (谐振子基)
+│   ├── mod_qct_dynamics.f90            # 59. 准经典轨迹 (QCT) 动力学与 OpenMP/进程级系综
+│   ├── mod_coulomb_threebody.f90       # 60. 库仑三体 Hylleraas-Pekeris 坐标变换与两电子变分求解
+│   ├── mod_polyatomic_vib.f90          # 61. 多原子 N 模振动: 乘积 DVR 变分、Morse 非谐与双线性耦合
+│   ├── mod_watson_rotor.f90            # 62. 多原子分子非对称陀螺转动哈密顿量 (Watson 刚转子极限)
+│   ├── mod_json.f90                    # 63. JSON 实验记录写入器
+│   ├── mod_toml.f90                    # 64. TOML 实验记录写入器 (与 mod_json 同构)
+│   └── general_module.f90          # 顶层聚合入口模块 (use general_module 一处引入全部公开接口)
+├── tests/                          # 自动化单元测试套件 (63 个套件，100% 全部通过，623/623 断言)
 │   ├── test_constants.f90
 │   ├── test_special_functions.f90
 │   ├── test_dvr_grid.f90
@@ -137,7 +158,29 @@ GeneralModule/
 │   ├── test_relativistic_atomic.f90       # 狄拉克氢 1s 基态、2p 精细结构劈裂、Cs 核心极化与相对论 E1 振子强度测试
 │   ├── test_resonant_xray_scattering.f90  # Cu L3 XAS 吸收峰、Kramers-Heisenberg 共振放大、2D RIXS 图谱与 Laguerre 声子级数测试
 │   ├── test_penning_associative_ionization.f90 # 潘宁电离与缔合电离势能面、自电离宽度、低能 AI 俘获主导至高能 PI 转变与 PIES 能谱测试
-│   └── run_all_tests.sh            # 自动化测试运行脚本 (100% Pass, 604/604 断言, 62 测试套件)
+│   ├── test_fft2d.f90                  # 1D/2D FFT 往返、非方阵与 cuFFT 后端一致性测试
+│   ├── test_sop_hamiltonian.f90        # SOP 缩并对朴素参考、零系数项、设备路径对主机路径一致性测试
+│   ├── test_quantum_hardware.f90       # 量子电路潘宁电离: 膨胀后选择、步长收敛、资源与设备-主机一致测试
+│   ├── test_json_io.f90                # JSON 记录写入器转义与往返测试
+│   ├── test_toml_io.f90                # TOML 记录写入器转义与往返测试
+│   ├── test_krylov_propagator.f90      # Lanczos Krylov 传播器精度与 CAP 复对称测试
+│   ├── test_arnoldi.f90                # 非对称 Arnoldi / 复 Schur 不变量测试
+│   ├── test_hermitian_eig.f90          # 复厄米本征求解器测试
+│   ├── test_sparse_eig.f90             # 重启 Lanczos 稀疏本征值测试
+│   ├── test_sparse_grid.f90            # Smolyak 稀疏网格求积精度测试
+│   ├── test_tensor_train.f90           # 张量列车 (TT/MPS) 还原与缩并测试
+│   ├── test_hermite_dvr.f90            # Hermite DVR 节点权重与谐振子谱测试
+│   ├── test_suzuki4.f90                # 四阶 Suzuki 分裂精度阶测试
+│   ├── test_adaptive_step.f90          # 自适应时间步长分裂传播测试
+│   ├── test_interp_2d.f90              # 2D 双三次样条 (PES) 测试
+│   ├── test_interp_3d.f90              # 3D 三次样条测试
+│   ├── test_linalg_decomp.f90          # Cholesky / QR / SVD 分解测试
+│   ├── test_parallel_scattering.f90    # 并行散射能量扫描测试
+│   ├── test_qct_dynamics.f90           # 准经典轨迹动力学测试
+│   ├── test_coulomb_threebody.f90      # 两电子库仑三体变分求解测试
+│   ├── test_polyatomic_vib.f90         # 多原子 N 模振动变分测试
+│   ├── test_watson_rotor.f90           # Watson 非对称陀螺转动哈密顿量测试
+│   └── run_all_tests.sh            # 自动化测试运行脚本 (100% Pass, 623/623 断言, 63 测试套件)
 ├── examples/                       # 典型物理应用算例 (36 大完整前沿算例)
 │   ├── ex01_fgh_diatomic_bound_states.f90 # 双原子 Morse 势能级与波函数求解
 │   ├── ex02_pulse_synthesis.f90            # 啁啾、双色、太赫兹脉冲时频生成
@@ -176,6 +219,18 @@ GeneralModule/
 │   ├── ex35_rixs_core_level_spectroscopy.f90    # 铜氧化物 Cu L3 共振非弹性 X 射线散射 2D 能损图谱与声子伴峰
 │   ├── ex36_penning_associative_ionization.f90  # 亚稳态 He*(2^3S)+Ar 潘宁电离与缔合电离空间分流比、PIES 电子能谱与自旋极化抑制
 │   └── build_examples.sh           # 算例编译运行脚本 (全 36 算例编译运行通过)
+├── benchmarks/                    # 性能基准、服务器一键复现脚本与机器可读指标
+│   ├── run_server_benchmarks.sh   # 在 GPU 服务器上一键复现全部基准 (四种构建树; 记录 GPU/负载状态)
+│   ├── build_metrics.py           # 把基准原始日志汇编成 metrics.json / results.csv (含环境与 sha256)
+│   ├── bench_sop.f90              # sop_apply_3d 随网格规模的耗时 (主机/设备双路径)
+│   ├── bench_fft_scale.f90        # fft_1d / fft_2d 随规模的耗时
+│   ├── bench_qhw.f90              # 量子电路复势传播器每步耗时
+│   ├── bench_cublas_kernels.f90   # SOP 三个 GEMM 内核的耗时、吞吐与正确性
+│   ├── bench_acc_access.f90       # 数据子句/访问变体微基准
+│   ├── bench_gpu.f90              # 综合核级基准 (sop / fft)
+│   ├── GPU_RESULTS.md             # GPU 实测结果与更正记录
+│   ├── metrics.json               # 机器可读指标 (全部数字的单一来源)
+│   └── results.csv                # 扁平化结果表
 └── python/                        # Python 辅助分析与可视化套件 (pygenmod)
     ├── pyproject.toml
     ├── README.md                  # pygenmod 子包独立说明与快速上手
@@ -1515,54 +1570,76 @@ chmod +x run_all_tests.sh
 ./run_all_tests.sh
 ```
 
-**测试结果清单**：
+**测试结果清单**（2026-12-26 本地 gfortran 串行构建实跑输出；每行数字为该套件的 `[PASS]` 断言数，OpenMP 构建结果相同）：
 ```text
 ================================================================
           Running GeneralModule Test Suite Suite                
 ================================================================
- 1. Constants Tests:                    10 / 10 PASSED
- 2. Special Function Tests:             12 / 12 PASSED
- 3. DVR Grid Tests:                      8 /  8 PASSED
- 4. Laser Pulse Tests:                   9 /  9 PASSED
- 5. Propagator Tests:                    8 /  8 PASSED
- 6. Extended Atomic Tests:              14 / 14 PASSED
- 7. Rovibrational Control Tests:         8 /  8 PASSED
- 8. Interpolation Tests:                 7 /  7 PASSED
- 9. Photofragment & Flux Tests:          6 /  6 PASSED
-10. Open Quantum & OCT Tests:           10 / 10 PASSED
-11. TI Scattering Tests:                19 / 19 PASSED
-12. TD Scattering Tests:                 9 /  9 PASSED
-13. Field Scattering Tests:             42 / 42 PASSED
-14. Dipolar Scattering Tests:           21 / 21 PASSED
-15. Photoassociation Tests:             14 / 14 PASSED
-16. Three-Body Recombination Tests:      5 /  5 PASSED
-17. Confined Scattering CIR Tests:       5 /  5 PASSED
-18. Autoionization Fano/CCR Tests:       5 /  5 PASSED
-19. Crossed-Field Scattering Tests:      5 /  5 PASSED
-20. Triatomic Geometry & Berry Tests:    5 /  5 PASSED
-21. Spinor BEC Dynamics Tests:           5 /  5 PASSED
-22. Hyperspherical Reactive Tests:       5 /  5 PASSED
-23. Dipolar Droplets LHY Tests:          5 /  5 PASSED
-24. Strong-Field NSDI Tests:             5 /  5 PASSED
-25. Feshbach Bound States Tests:         5 /  5 PASSED
-26. ATAS Transient Absorption Tests:     5 /  5 PASSED
-27. Bicircular PECD Tests:               5 /  5 PASSED
-28. Ultracold Reaction Shielding Tests:  5 /  5 PASSED
-29. Rydberg Blockade Tests:              5 /  5 PASSED
-30. Surface Scattering & SAR Tests:      5 /  5 PASSED
-31. Surface Eley-Rideal Reaction Tests:  5 /  5 PASSED
-32. Surface Electronic Friction Tests:   5 /  5 PASSED
-33. GIFAD Fast Atom Diffraction Tests:   5 /  5 PASSED
-34. Cold Ion-Atom Scattering Tests:      5 /  5 PASSED
-35. Surface Hopping FSSH Tests:          5 /  5 PASSED
-36. Molecular Alignment Tests:           5 /  5 PASSED
-37. Optical Lattice & Hubbard Tests:     5 /  5 PASSED
-38. RPH & Variational TST Tests:         5 /  5 PASSED
-39. Relativistic Atomic & Dirac Tests:   5 /  5 PASSED
-40. Resonant X-ray RIXS Tests:           5 /  5 PASSED
-41. Penning & Associative Ioniz Tests:  5 /  5 PASSED
+  1. constants:                                10 / 10 PASSED
+  2. special functions:                        12 / 12 PASSED
+  3. dvr grid:                                 10 / 10 PASSED
+  4. laser pulse:                               9 /  9 PASSED
+  5. propagators:                               8 /  8 PASSED
+  6. atomic hhg:                               14 / 14 PASSED
+  7. laser rovibrational control:              10 / 10 PASSED
+  8. interpolation:                             7 /  7 PASSED
+  9. photofragment flux:                        6 /  6 PASSED
+ 10. open quantum opt:                         33 / 33 PASSED
+ 11. ti scattering:                            27 / 27 PASSED
+ 12. td scattering:                             9 /  9 PASSED
+ 13. field scattering:                         42 / 42 PASSED
+ 14. dipolar scattering:                       21 / 21 PASSED
+ 15. photoassociation:                         14 / 14 PASSED
+ 16. three body recombination:                 14 / 14 PASSED
+ 17. confined scattering:                      12 / 12 PASSED
+ 18. autoionization fano:                      10 / 10 PASSED
+ 19. crossed field scattering:                  7 /  7 PASSED
+ 20. triatomic geometry:                       14 / 14 PASSED
+ 21. spinor bec:                                6 /  6 PASSED
+ 22. hyperspherical reactive:                   8 /  8 PASSED
+ 23. dipolar droplets lhy:                      9 /  9 PASSED
+ 24. strong field nsdi:                         8 /  8 PASSED
+ 25. feshbach bound states:                     7 /  7 PASSED
+ 26. attosecond transient absorption:           5 /  5 PASSED
+ 27. bicircular pecd:                           5 /  5 PASSED
+ 28. ultracold reaction shielding:              5 /  5 PASSED
+ 29. rydberg blockade:                          5 /  5 PASSED
+ 30. surface scattering:                        5 /  5 PASSED
+ 31. surface reaction er:                       5 /  5 PASSED
+ 32. surface electronic friction:               5 /  5 PASSED
+ 33. grazing fast atom diffraction:             5 /  5 PASSED
+ 34. ion atom scattering:                       5 /  5 PASSED
+ 35. surface hopping fssh:                     14 / 14 PASSED
+ 36. molecular alignment:                       5 /  5 PASSED
+ 37. optical lattice hubbard:                   5 /  5 PASSED
+ 38. reaction path hamiltonian:                 5 /  5 PASSED
+ 39. relativistic atomic:                       5 /  5 PASSED
+ 40. resonant xray scattering:                  5 /  5 PASSED
+ 41. penning associative ionization:            5 /  5 PASSED
+ 42. coulomb threebody:                         6 /  6 PASSED
+ 43. qct dynamics:                              5 /  5 PASSED
+ 44. sop hamiltonian:                           7 /  7 PASSED
+ 45. tensor train:                              5 /  5 PASSED
+ 46. sparse grid:                               6 /  6 PASSED
+ 47. watson rotor:                             46 / 46 PASSED
+ 48. polyatomic vib:                           49 / 49 PASSED
+ 49. krylov propagator:                         8 /  8 PASSED
+ 50. hermitian eig:                             7 /  7 PASSED
+ 51. interp 2d:                                 5 /  5 PASSED
+ 52. interp 3d:                                 6 /  6 PASSED
+ 53. json io:                                   4 /  4 PASSED
+ 54. linalg decomp:                             7 /  7 PASSED
+ 55. fft2d:                                    13 / 13 PASSED
+ 56. suzuki4:                                   3 /  3 PASSED
+ 57. adaptive step:                             3 /  3 PASSED
+ 58. toml io:                                   4 /  4 PASSED
+ 59. parallel scattering:                       4 /  4 PASSED
+ 60. sparse eig:                                5 /  5 PASSED
+ 61. hermite dvr:                               3 /  3 PASSED
+ 62. arnoldi:                                   4 /  4 PASSED
+ 63. quantum hardware:                          7 /  7 PASSED
 ----------------------------------------------------------------
-ALL UNIT TESTS PASSED SUCCESSFULLY! (100% Pass, 430/430 断言通过)
+ALL UNIT TESTS PASSED SUCCESSFULLY! (100% Pass, 623/623 断言通过; 63 套件)
 ================================================================
 ```
 

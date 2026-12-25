@@ -1,0 +1,1943 @@
+{
+  "schema_version": "1.0",
+  "title": "GeneralModule GPU / performance benchmark metrics",
+  "generated_at_utc": "2026-12-25T17:21:21Z",
+  "generator": "benchmarks/build_metrics.py (assembles raw benchmark logs; no measurement logic)",
+  "units": {
+    "time": "millisecond unless the key says otherwise",
+    "gflops": "1e9 floating-point operations per second"
+  },
+  "provenance": {
+    "code_repository": "https://github.com/l1Ha/QuantumGeneralModule",
+    "code_commit": "eead744b531258beeb389f3057fe80065232035e",
+    "benchmark_script": "benchmarks/run_server_benchmarks.sh",
+    "benchmark_date_utc": "2026-12-25T16:59:45Z",
+    "gpu": {
+      "name": "NVIDIA A100-SXM4-40GB",
+      "driver_version": "610.57.04",
+      "memory.total [MiB]": "40960 MiB",
+      "clocks.max.sm [MHz]": "1410 MHz",
+      "compute_cap": "8.0"
+    },
+    "cpu": {
+      "CPU(s)": "192",
+      "Model name": "AMD EPYC 9654 96-Core Processor",
+      "Thread(s) per core": "1",
+      "CPU(s) scaling MHz": "79%",
+      "CPU max MHz": "3709.3569",
+      "CPU min MHz": "1500.0000",
+      "NUMA node(s)": "2"
+    },
+    "software": {
+      "nvfortran": "NVIDIA Compilers and Tools Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.",
+      "gfortran": "GNU Fortran (GCC) 14.3.1 20251022 (Red Hat 14.3.1-4)",
+      "nvfortran_version": "nvfortran 25.5 (NVIDIA HPC SDK 25.5, user install)",
+      "node_gfortran": "GNU Fortran (GCC) 14.3.1",
+      "note": "local_* regression logs were produced on a 20-core workstation; server logs on the A100 node",
+      "local_gfortran": "GNU Fortran (Ubuntu 11.4.0) 11.4.0"
+    },
+    "gpu_state": {
+      "acc_access:gpu_state_before": "gpu_utilization_percent=0 other_compute_processes=0 load1=186.13 (idle)",
+      "after:gpu_state_after": "gpu_utilization_percent=0 other_compute_processes=0 load1=186.13",
+      "bench_gpu:gpu_state_before": "gpu_utilization_percent=14 other_compute_processes=0 load1=186.13 (idle)",
+      "cpu:cpu_state_before": "01:03:50 up 100 days, 14:33,  3 users,  load average: 184.75, 191.76, 196.59 | gpu_utilization_percent=34 other_compute_processes=0 load1=184.75",
+      "cublas_kernels:gpu_state_before": "gpu_utilization_percent=7 other_compute_processes=0 load1=185.70 (idle)",
+      "fft_gpu:gpu_state_before": "gpu_utilization_percent=13 other_compute_processes=0 load1=187.34 (CONTENDED — timings may be pessimistic)",
+      "qhw_gpu:gpu_state_before": "gpu_utilization_percent=0 other_compute_processes=0 load1=186.76 (idle)",
+      "sop_gpu_cublas:gpu_state_before": "gpu_utilization_percent=0 other_compute_processes=0 load1=186.09 (idle)",
+      "sop_gpu_fallback:gpu_state_before": "gpu_utilization_percent=15 other_compute_processes=0 load1=186.13 (CONTENDED — timings may be pessimistic)",
+      "window:window": "CONTENDED after 121s wait (gpu_utilization_percent=0 other_compute_processes=0 load1=186.09)"
+    },
+    "node_state": {
+      "gpu_idle_at_start": true,
+      "cpu_quiet_at_start": false,
+      "idle_window": false,
+      "gpu_contended_benchmarks": [
+        "fft_gpu",
+        "sop_gpu_fallback"
+      ],
+      "gpu_idle_benchmarks": [
+        "acc_access",
+        "bench_gpu",
+        "cublas_kernels",
+        "qhw_gpu",
+        "sop_gpu_cublas"
+      ],
+      "window_state": "window: CONTENDED after 121s wait (gpu_utilization_percent=0 other_compute_processes=0 load1=186.09)",
+      "gpu_utilization_percent_at_start": "0",
+      "other_gpu_processes_at_start": "0",
+      "load1_at_start": "186.09",
+      "load1_before_cpu_benchmarks": "184.75"
+    },
+    "timing_protocol": "wall-clock per call; result observers (checksums, round-trip errors) defeat dead-code elimination; each benchmark prints a device-resident 12.8 GiB stream canary before each timed section to reveal contention from other processes sharing the GPU",
+    "raw_results_dir": "benchmarks/results/gm_bench_20261226b",
+    "raw_file_sha256": {
+      "acc_access.log": "034abb00e61dddb9b61580f8adef5e1677f38bca4a95ce6d1b780b081a266606",
+      "acc_access.state": "4a6cdb156edb2ef6d6c9e510fe1ab04cd6cf9c6be2dd43e0d6ecaee6f04ad337",
+      "after.state": "bef326611ad5012981ddaefbae9584f7fa179de4c6f70739da125c23a3e12f31",
+      "bench_gpu.log": "6af8a709866d3390081dd69f3d020aa84581bb86bc80e592a7d7fb5121432c9c",
+      "bench_gpu.state": "a8049c17b82da52e048504ce8cacae7d42be563729234439be4fdc81974ed66b",
+      "cpu.state": "e1e57ff8afd8be659ccf4e65e5ae6178c91840fcae7e7abb17baeeb5d5ecedbe",
+      "cublas_kernels.log": "a6be4071bdacf0814ba799b1ed39a954971c3de85b93eefbfc2859e000d4d877",
+      "cublas_kernels.state": "61e5201a75c5988cd7c1be0da593044c020a41e1466db228233a341ce641de50",
+      "fft_cpu_gfortran_omp1.log": "8d6d41b66dda9252f11b4a51b7fe55682e7a6a41dffa8a352cb2818effcaaab0",
+      "fft_cpu_gfortran_omp32.log": "64006e8bd642240b4552bd871f63d1f01ee73830c9ee1087cfe4a08b3f30d01e",
+      "fft_cpu_nvfortran_omp32.log": "55cd6be2570afeecfd020f4e53fae611f3d9fdbdf8ef957eacd7ded81fed4934",
+      "fft_gpu.log": "87a20a80bd8c0905d282c11ea96834f5b3d426ce2b07edf4d45af76e68f88666",
+      "fft_gpu.state": "e7d1a2668e654fbc4c52d0f44bd338963f4876579e12a5e3a24001aee1a9853a",
+      "qhw_cpu_gfortran_omp1.log": "cb339375789fc1f61964d5d1f160169431cf807bccf9c3530157ef89d72819ac",
+      "qhw_cpu_gfortran_omp32.log": "47a85a062f3f9ca2c223bdc730fa9cfd0bc94358c6a90af2313f34294be4d4ff",
+      "qhw_cpu_nvfortran_omp32.log": "ca4c7d6f8afeb8d30dd285cba63fcb306ddf1f29b77391e7179d98dcbc5ce9f3",
+      "qhw_gpu.log": "699c3aea2b15b61e2b3af231365c742b0a445aa536ddfefcfaf8442f3e066f09",
+      "qhw_gpu.state": "4231b2713727c258f65992250c974f4f4d8f2626e021dd72a3ea38b5d6c84465",
+      "run.log": "d384e08c28dd7332a5e3892dc517ad9bdec94ea9fb7717bf88eb6f353d959299",
+      "sop_cpu_gfortran_omp1.log": "de996f70609a9f0a2d3d5e6c53b8fa27aee99caa3d675c26dc1d7db14304ef15",
+      "sop_cpu_gfortran_omp32.log": "7aa514b7cd0e4b1541aa25a562907c91226a48d029b553452591a3e427ad27a7",
+      "sop_cpu_nvfortran_omp32.log": "f18556f1f39084037892462af98f28839e192f34fbbcd93823636f329be648bb",
+      "sop_gpu_cublas.log": "6f0e005864c73262219b05aa510e69d47dc7e87dd38aef71d57f7c66c7037252",
+      "sop_gpu_cublas.state": "1dbd0e1cf0e65a45b2a20029321f44e631776f4623dce043001288031bfbb38c",
+      "sop_gpu_fallback.log": "cb19e4e64768dbf0f728c621395f122a27aecedf6c52e136c06cc97cb4e52f64",
+      "sop_gpu_fallback.state": "3eb253514f48213a54c2cdcec3beab4a6213659f52f339e8c0e3c5a5afe96d1b",
+      "window.state": "a6791c589f8315b08716ca8d80c69630a004783636286b3588ab50c19e3a65b5"
+    }
+  },
+  "dispatch_thresholds": {
+    "SOP_GPU_MIN_N": {
+      "value": 2048,
+      "meaning": "sop_apply_3d offloads to the device when n1*n2*n3 >= value"
+    },
+    "QHW_GPU_MIN_N": {
+      "value": 4096,
+      "meaning": "qhw_complex_potential_circuit uses the device-resident path when N >= value"
+    },
+    "GPUFFT_MIN_N1D": {
+      "value": 8192,
+      "meaning": "fft_1d dispatches to cuFFT when n >= value"
+    },
+    "GPUFFT_MIN_N2D": {
+      "value": 1024,
+      "meaning": "fft_2d dispatches to cuFFT when n1*n2 >= value"
+    }
+  },
+  "regression": {
+    "gfortran_serial": {
+      "log": "local_gfortran_serial.log",
+      "pass_assertion_lines": 623,
+      "fail_assertion_lines": 0,
+      "all_passed_banner": true,
+      "suites_compiled_line": "63"
+    },
+    "gfortran_openmp": {
+      "log": "local_gfortran_openmp2.log",
+      "pass_assertion_lines": 623,
+      "fail_assertion_lines": 0,
+      "all_passed_banner": true,
+      "suites_compiled_line": "63"
+    },
+    "nvfortran_openmp": {
+      "log": "GM_reg_nvcpu.log",
+      "pass_assertion_lines": 623,
+      "fail_assertion_lines": 0,
+      "all_passed_banner": true,
+      "suites_compiled_line": "63"
+    },
+    "gpu_cublas": {
+      "log": "GM_reg_gpu_cublas.log",
+      "pass_assertion_lines": 623,
+      "fail_assertion_lines": 0,
+      "all_passed_banner": true,
+      "suites_compiled_line": "63"
+    },
+    "gpu_fallback": {
+      "log": "GM_reg_gpu_fallback.log",
+      "pass_assertion_lines": 623,
+      "fail_assertion_lines": 0,
+      "all_passed_banner": true,
+      "suites_compiled_line": "63"
+    }
+  },
+  "sop_apply_3d": {
+    "description": "out = H*in for a 3-D sum-of-products Hamiltonian with 8 terms (7 non-zero, dense random n x n factor matrices); flop count 2*7*(n1+n2+n3)*n1*n2*n3; one call = factors packed and uploaded once, 21 GEMMs (cuBLAS) or 21 OpenACC kernels (fallback), result copied back",
+    "openmp_threads": 32,
+    "rows": [
+      {
+        "n1": 6,
+        "n2": 6,
+        "n3": 6,
+        "points": 216,
+        "terms": 8,
+        "gflop_per_call": 5.4e-05,
+        "device_cublas_ms": 0.2101,
+        "device_cublas_gflops": 0.26,
+        "rel_diff_device_vs_host": 2.89e-16,
+        "host_serial_nvfortran_ms": 0.0151,
+        "device_acc_fallback_ms": 0.2419,
+        "device_acc_fallback_gflops": 0.23,
+        "host_gfortran_openmp32_ms": 0.5,
+        "host_gfortran_openmp32_gflops": 0.11,
+        "host_gfortran_1thread_ms": 0.1,
+        "host_gfortran_1thread_gflops": 0.54,
+        "host_nvfortran_openmp32_ms": 0.4932,
+        "host_nvfortran_openmp32_gflops": 0.11,
+        "speedup_cublas_vs_gfortran_openmp32": 2.38,
+        "speedup_cublas_vs_host_serial_nvfortran": 0.072
+      },
+      {
+        "n1": 8,
+        "n2": 8,
+        "n3": 8,
+        "points": 512,
+        "terms": 8,
+        "gflop_per_call": 0.000172,
+        "device_cublas_ms": 0.2026,
+        "device_cublas_gflops": 0.85,
+        "rel_diff_device_vs_host": 2.86e-16,
+        "host_serial_nvfortran_ms": 0.0455,
+        "device_acc_fallback_ms": 0.2485,
+        "device_acc_fallback_gflops": 0.69,
+        "host_gfortran_openmp32_ms": 0.4,
+        "host_gfortran_openmp32_gflops": 0.43,
+        "host_gfortran_1thread_ms": 0.3,
+        "host_gfortran_1thread_gflops": 0.57,
+        "host_nvfortran_openmp32_ms": 0.3667,
+        "host_nvfortran_openmp32_gflops": 0.47,
+        "speedup_cublas_vs_gfortran_openmp32": 1.974,
+        "speedup_cublas_vs_host_serial_nvfortran": 0.225
+      },
+      {
+        "n1": 10,
+        "n2": 10,
+        "n3": 10,
+        "points": 1000,
+        "terms": 8,
+        "gflop_per_call": 0.00042,
+        "device_cublas_ms": 0.203,
+        "device_cublas_gflops": 2.07,
+        "rel_diff_device_vs_host": 3.13e-16,
+        "host_serial_nvfortran_ms": 0.1075,
+        "device_acc_fallback_ms": 0.257,
+        "device_acc_fallback_gflops": 1.63,
+        "host_gfortran_openmp32_ms": 0.4,
+        "host_gfortran_openmp32_gflops": 1.05,
+        "host_gfortran_1thread_ms": 0.85,
+        "host_gfortran_1thread_gflops": 0.49,
+        "host_nvfortran_openmp32_ms": 0.6246,
+        "host_nvfortran_openmp32_gflops": 0.67,
+        "speedup_cublas_vs_gfortran_openmp32": 1.97,
+        "speedup_cublas_vs_host_serial_nvfortran": 0.53
+      },
+      {
+        "n1": 12,
+        "n2": 12,
+        "n3": 12,
+        "points": 1728,
+        "terms": 8,
+        "gflop_per_call": 0.000871,
+        "device_cublas_ms": 0.226,
+        "device_cublas_gflops": 3.85,
+        "rel_diff_device_vs_host": 3.54e-16,
+        "host_serial_nvfortran_ms": 0.2116,
+        "device_acc_fallback_ms": 0.2621,
+        "device_acc_fallback_gflops": 3.32,
+        "host_gfortran_openmp32_ms": 0.6,
+        "host_gfortran_openmp32_gflops": 1.45,
+        "host_gfortran_1thread_ms": 1.75,
+        "host_gfortran_1thread_gflops": 0.5,
+        "host_nvfortran_openmp32_ms": 0.979,
+        "host_nvfortran_openmp32_gflops": 0.89,
+        "speedup_cublas_vs_gfortran_openmp32": 2.655,
+        "speedup_cublas_vs_host_serial_nvfortran": 0.936
+      },
+      {
+        "n1": 16,
+        "n2": 16,
+        "n3": 16,
+        "points": 4096,
+        "terms": 8,
+        "gflop_per_call": 0.002753,
+        "device_cublas_ms": 0.218,
+        "device_cublas_gflops": 12.63,
+        "rel_diff_device_vs_host": 4.07e-16,
+        "host_serial_nvfortran_ms": 0.6382,
+        "device_acc_fallback_ms": 0.2691,
+        "device_acc_fallback_gflops": 10.23,
+        "host_gfortran_openmp32_ms": 0.85,
+        "host_gfortran_openmp32_gflops": 3.24,
+        "host_gfortran_1thread_ms": 5.35,
+        "host_gfortran_1thread_gflops": 0.51,
+        "host_nvfortran_openmp32_ms": 1.8344,
+        "host_nvfortran_openmp32_gflops": 1.5,
+        "speedup_cublas_vs_gfortran_openmp32": 3.899,
+        "speedup_cublas_vs_host_serial_nvfortran": 2.928
+      },
+      {
+        "n1": 24,
+        "n2": 24,
+        "n3": 24,
+        "points": 13824,
+        "terms": 8,
+        "gflop_per_call": 0.013935,
+        "device_cublas_ms": 0.2649,
+        "device_cublas_gflops": 52.6,
+        "rel_diff_device_vs_host": 4.73e-16,
+        "host_serial_nvfortran_ms": 3.1525,
+        "device_acc_fallback_ms": 0.3079,
+        "device_acc_fallback_gflops": 45.26,
+        "host_gfortran_openmp32_ms": 2.5,
+        "host_gfortran_openmp32_gflops": 5.57,
+        "host_gfortran_1thread_ms": 28.0588,
+        "host_gfortran_1thread_gflops": 0.5,
+        "host_nvfortran_openmp32_ms": 5.8169,
+        "host_nvfortran_openmp32_gflops": 2.4,
+        "speedup_cublas_vs_gfortran_openmp32": 9.438,
+        "speedup_cublas_vs_host_serial_nvfortran": 11.901
+      },
+      {
+        "n1": 32,
+        "n2": 32,
+        "n3": 32,
+        "points": 32768,
+        "terms": 8,
+        "gflop_per_call": 0.04404,
+        "device_cublas_ms": 0.2844,
+        "device_cublas_gflops": 154.85,
+        "rel_diff_device_vs_host": 5.78e-16,
+        "host_serial_nvfortran_ms": 10.3258,
+        "device_acc_fallback_ms": 0.4293,
+        "device_acc_fallback_gflops": 102.59,
+        "host_gfortran_openmp32_ms": 6.4,
+        "host_gfortran_openmp32_gflops": 6.88,
+        "host_gfortran_1thread_ms": 87.8,
+        "host_gfortran_1thread_gflops": 0.5,
+        "host_nvfortran_openmp32_ms": 10.6153,
+        "host_nvfortran_openmp32_gflops": 4.15,
+        "speedup_cublas_vs_gfortran_openmp32": 22.504,
+        "speedup_cublas_vs_host_serial_nvfortran": 36.307
+      },
+      {
+        "n1": 40,
+        "n2": 40,
+        "n3": 40,
+        "points": 64000,
+        "terms": 8,
+        "gflop_per_call": 0.10752,
+        "device_cublas_ms": 0.3853,
+        "device_cublas_gflops": 279.03,
+        "rel_diff_device_vs_host": 6.5e-16,
+        "host_serial_nvfortran_ms": 24.888,
+        "device_acc_fallback_ms": 0.573,
+        "device_acc_fallback_gflops": 187.66,
+        "host_gfortran_openmp32_ms": 14.55,
+        "host_gfortran_openmp32_gflops": 7.39,
+        "host_gfortran_1thread_ms": 211.5,
+        "host_gfortran_1thread_gflops": 0.51,
+        "host_nvfortran_openmp32_ms": 33.1946,
+        "host_nvfortran_openmp32_gflops": 3.24,
+        "speedup_cublas_vs_gfortran_openmp32": 37.763,
+        "speedup_cublas_vs_host_serial_nvfortran": 64.594
+      },
+      {
+        "n1": 48,
+        "n2": 48,
+        "n3": 48,
+        "points": 110592,
+        "terms": 8,
+        "gflop_per_call": 0.222953,
+        "device_cublas_ms": 0.4997,
+        "device_cublas_gflops": 446.18,
+        "rel_diff_device_vs_host": 6.35e-16,
+        "host_serial_nvfortran_ms": 56.8595,
+        "device_acc_fallback_ms": 0.9211,
+        "device_acc_fallback_gflops": 242.06,
+        "host_gfortran_openmp32_ms": 29.0,
+        "host_gfortran_openmp32_gflops": 7.69,
+        "host_gfortran_1thread_ms": 435.0,
+        "host_gfortran_1thread_gflops": 0.51,
+        "host_nvfortran_openmp32_ms": 54.7185,
+        "host_nvfortran_openmp32_gflops": 4.07,
+        "speedup_cublas_vs_gfortran_openmp32": 58.035,
+        "speedup_cublas_vs_host_serial_nvfortran": 113.787
+      },
+      {
+        "n1": 64,
+        "n2": 64,
+        "n3": 64,
+        "points": 262144,
+        "terms": 8,
+        "gflop_per_call": 0.704643,
+        "device_cublas_ms": 0.8617,
+        "device_cublas_gflops": 817.7,
+        "rel_diff_device_vs_host": 8.23e-16,
+        "host_serial_nvfortran_ms": 170.7265,
+        "device_acc_fallback_ms": 1.9366,
+        "device_acc_fallback_gflops": 363.86,
+        "host_gfortran_openmp32_ms": 76.0,
+        "host_gfortran_openmp32_gflops": 9.27,
+        "host_gfortran_1thread_ms": 1440.0,
+        "host_gfortran_1thread_gflops": 0.49,
+        "host_nvfortran_openmp32_ms": 129.474,
+        "host_nvfortran_openmp32_gflops": 5.44,
+        "speedup_cublas_vs_gfortran_openmp32": 88.198,
+        "speedup_cublas_vs_host_serial_nvfortran": 198.128
+      },
+      {
+        "n1": 80,
+        "n2": 80,
+        "n3": 80,
+        "points": 512000,
+        "terms": 8,
+        "gflop_per_call": 1.72032,
+        "device_cublas_ms": 1.3091,
+        "device_cublas_gflops": 1314.16,
+        "rel_diff_device_vs_host": 9.2e-16,
+        "host_serial_nvfortran_ms": 421.512,
+        "device_acc_fallback_ms": 4.0022,
+        "device_acc_fallback_gflops": 429.84,
+        "host_gfortran_openmp32_ms": 166.5,
+        "host_gfortran_openmp32_gflops": 10.33,
+        "host_gfortran_1thread_ms": 3263.0,
+        "host_gfortran_1thread_gflops": 0.53,
+        "host_nvfortran_openmp32_ms": 246.763,
+        "host_nvfortran_openmp32_gflops": 6.97,
+        "speedup_cublas_vs_gfortran_openmp32": 127.187,
+        "speedup_cublas_vs_host_serial_nvfortran": 321.986
+      },
+      {
+        "n1": 96,
+        "n2": 96,
+        "n3": 96,
+        "points": 884736,
+        "terms": 8,
+        "gflop_per_call": 3.567256,
+        "device_cublas_ms": 2.174,
+        "device_cublas_gflops": 1640.84,
+        "rel_diff_device_vs_host": 8.82e-16,
+        "host_serial_nvfortran_ms": 822.447,
+        "device_acc_fallback_ms": 8.3759,
+        "device_acc_fallback_gflops": 425.89,
+        "host_gfortran_openmp32_ms": 299.0,
+        "host_gfortran_openmp32_gflops": 11.93,
+        "host_gfortran_1thread_ms": 6717.0,
+        "host_gfortran_1thread_gflops": 0.53,
+        "host_nvfortran_openmp32_ms": 376.969,
+        "host_nvfortran_openmp32_gflops": 9.46,
+        "speedup_cublas_vs_gfortran_openmp32": 137.534,
+        "speedup_cublas_vs_host_serial_nvfortran": 378.31
+      },
+      {
+        "n1": 128,
+        "n2": 128,
+        "n3": 128,
+        "points": 2097152,
+        "terms": 8,
+        "gflop_per_call": 11.274289,
+        "device_cublas_ms": 5.5245,
+        "device_cublas_gflops": 2040.78,
+        "rel_diff_device_vs_host": 1.16e-15,
+        "host_serial_nvfortran_ms": 4877.285,
+        "device_acc_fallback_ms": 26.8908,
+        "device_acc_fallback_gflops": 419.26,
+        "host_gfortran_openmp32_ms": 1085.0,
+        "host_gfortran_openmp32_gflops": 10.39,
+        "host_gfortran_1thread_ms": 21139.0,
+        "host_gfortran_1thread_gflops": 0.53,
+        "host_nvfortran_openmp32_ms": 848.989,
+        "host_nvfortran_openmp32_gflops": 13.28,
+        "speedup_cublas_vs_gfortran_openmp32": 196.398,
+        "speedup_cublas_vs_host_serial_nvfortran": 882.846
+      }
+    ]
+  },
+  "cublas_kernels": {
+    "description": "per-GEMM device time (min of 6, data resident on device) for the three contractions of one SOP term: K1 single GEMM h1^T*X, K2 batched GEMM over n planes, K3 accumulating GEMM; relative errors against a naive host reference",
+    "rows": [
+      {
+        "n": 32,
+        "k1_us": 13.0,
+        "k1_tflops": 0.161,
+        "k2_us": 20.0,
+        "k2_tflops": 0.105,
+        "k3_us": 13.0,
+        "k3_tflops": 0.161,
+        "rel_err_k1": 3.96e-16,
+        "rel_err_k2": 4.06e-16,
+        "rel_err_k3": 3.89e-16
+      },
+      {
+        "n": 48,
+        "k1_us": 15.0,
+        "k1_tflops": 0.708,
+        "k2_us": 22.0,
+        "k2_tflops": 0.483,
+        "k3_us": 15.0,
+        "k3_tflops": 0.708,
+        "rel_err_k1": 6.45e-16,
+        "rel_err_k2": 5.32e-16,
+        "rel_err_k3": 5.35e-16
+      },
+      {
+        "n": 64,
+        "k1_us": 21.0,
+        "k1_tflops": 1.598,
+        "k2_us": 24.0,
+        "k2_tflops": 1.398,
+        "k3_us": 17.0,
+        "k3_tflops": 1.974,
+        "rel_err_k1": 8.56e-16,
+        "rel_err_k2": 4.66e-16,
+        "rel_err_k3": 4.7e-16
+      },
+      {
+        "n": 96,
+        "k1_us": 36.0,
+        "k1_tflops": 4.719,
+        "k2_us": 39.0,
+        "k2_tflops": 4.356,
+        "k3_us": 32.0,
+        "k3_tflops": 5.308,
+        "rel_err_k1": 9.43e-16,
+        "rel_err_k2": 8.64e-16,
+        "rel_err_k3": 6.07e-16
+      },
+      {
+        "n": 128,
+        "k1_us": 58.0,
+        "k1_tflops": 9.256,
+        "k2_us": 62.0,
+        "k2_tflops": 8.659,
+        "k3_us": 59.0,
+        "k3_tflops": 9.1,
+        "rel_err_k1": 1.24e-15,
+        "rel_err_k2": 6.62e-16,
+        "rel_err_k3": 6.91e-16
+      }
+    ]
+  },
+  "acc_access_micro_64cubed": {
+    "description": "OpenACC one-output-per-thread dot-product kernels on a 64^3 grid; variants differ only in the two operand indices; isolates L1-bandwidth cost of per-lane 8-byte operand fetches",
+    "rows": [
+      {
+        "variant": "v1",
+        "operands": "a(k,i1)*x(k,i2,i3) (sop dim-1 contraction)",
+        "us_per_call": 138.7,
+        "sum_o": 4173881.0
+      },
+      {
+        "variant": "v2",
+        "operands": "a(k,i2)*x(k,i2,i3) (both operands broadcast)",
+        "us_per_call": 28.5,
+        "sum_o": 4172110.0
+      },
+      {
+        "variant": "v3",
+        "operands": "a(k,i1)*x(k,i1,i3) (both operands per-lane)",
+        "us_per_call": 236.6,
+        "sum_o": 4172110.0
+      },
+      {
+        "variant": "v4",
+        "operands": "a(k,i1) only",
+        "us_per_call": 124.4,
+        "sum_o": 8358724.0
+      },
+      {
+        "variant": "v5",
+        "operands": "x(k,i2,i3) only (broadcast)",
+        "us_per_call": 18.5,
+        "sum_o": 8376123.0
+      },
+      {
+        "variant": "v6",
+        "operands": "v1 with gang collapse(2) + separate vector dim",
+        "us_per_call": 132.2,
+        "sum_o": 4173881.0
+      }
+    ]
+  },
+  "fft": {
+    "description": "ms per call = (forward+inverse round-trip pair)/2; roundtrip_rel_err is the observer",
+    "fft_1d": [
+      {
+        "n": 1024,
+        "reps": 200,
+        "ms_per_call": 0.01064,
+        "roundtrip_rel_err": 7.86e-14,
+        "canary_ms": 21.829
+      },
+      {
+        "n": 4096,
+        "reps": 200,
+        "ms_per_call": 0.09121,
+        "roundtrip_rel_err": 1.53e-13,
+        "canary_ms": 21.793
+      },
+      {
+        "n": 8192,
+        "reps": 200,
+        "ms_per_call": 0.09076,
+        "roundtrip_rel_err": 3.46e-14,
+        "canary_ms": 21.759
+      },
+      {
+        "n": 16384,
+        "reps": 200,
+        "ms_per_call": 0.15356,
+        "roundtrip_rel_err": 3.85e-14,
+        "canary_ms": 21.763
+      },
+      {
+        "n": 32768,
+        "reps": 200,
+        "ms_per_call": 0.19238,
+        "roundtrip_rel_err": 3.97e-14,
+        "canary_ms": 21.745
+      },
+      {
+        "n": 65536,
+        "reps": 200,
+        "ms_per_call": 0.35762,
+        "roundtrip_rel_err": 4.58e-14,
+        "canary_ms": 21.749
+      },
+      {
+        "n": 262144,
+        "reps": 64,
+        "ms_per_call": 1.07874,
+        "roundtrip_rel_err": 1.58e-14,
+        "canary_ms": 21.806
+      },
+      {
+        "n": 1048576,
+        "reps": 16,
+        "ms_per_call": 4.09459,
+        "roundtrip_rel_err": 4.11e-15,
+        "canary_ms": 21.764
+      },
+      {
+        "n": 4194304,
+        "reps": 4,
+        "ms_per_call": 14.623,
+        "roundtrip_rel_err": 1.24e-15,
+        "canary_ms": 21.745
+      }
+    ],
+    "fft_2d": [
+      {
+        "m": 32,
+        "reps": 100,
+        "ms_per_call": 0.0428,
+        "roundtrip_rel_err": 7.75e-15,
+        "canary_ms": 21.75
+      },
+      {
+        "m": 64,
+        "reps": 100,
+        "ms_per_call": 0.05702,
+        "roundtrip_rel_err": 1.35e-14,
+        "canary_ms": 22.997
+      },
+      {
+        "m": 128,
+        "reps": 100,
+        "ms_per_call": 0.11397,
+        "roundtrip_rel_err": 1.3e-14,
+        "canary_ms": 21.721
+      },
+      {
+        "m": 256,
+        "reps": 100,
+        "ms_per_call": 0.35878,
+        "roundtrip_rel_err": 1.44e-14,
+        "canary_ms": 21.738
+      },
+      {
+        "m": 512,
+        "reps": 64,
+        "ms_per_call": 1.07138,
+        "roundtrip_rel_err": 1.31e-14,
+        "canary_ms": 21.753
+      },
+      {
+        "m": 1024,
+        "reps": 16,
+        "ms_per_call": 4.17647,
+        "roundtrip_rel_err": 3.52e-15,
+        "canary_ms": 21.755
+      },
+      {
+        "m": 2048,
+        "reps": 4,
+        "ms_per_call": 14.52825,
+        "roundtrip_rel_err": 1.3e-15,
+        "canary_ms": 21.719
+      },
+      {
+        "m": 4096,
+        "reps": 3,
+        "ms_per_call": 59.2365,
+        "roundtrip_rel_err": 1.95e-15,
+        "canary_ms": 21.913
+      }
+    ],
+    "build_thresholds": {
+      "GPUFFT_MIN_N1D": 8192,
+      "GPUFFT_MIN_N2D": 1024
+    }
+  },
+  "fft_cpu_gfortran_openmp": {
+    "description": "ms per call = (forward+inverse round-trip pair)/2; roundtrip_rel_err is the observer",
+    "fft_1d": [
+      {
+        "n": 1024,
+        "reps": 200,
+        "ms_per_call": 0.04,
+        "roundtrip_rel_err": 7.67e-14,
+        "canary_ms": 82.0
+      },
+      {
+        "n": 4096,
+        "reps": 200,
+        "ms_per_call": 0.205,
+        "roundtrip_rel_err": 1.61e-13,
+        "canary_ms": 75.0
+      },
+      {
+        "n": 8192,
+        "reps": 200,
+        "ms_per_call": 0.4625,
+        "roundtrip_rel_err": 1.51e-13,
+        "canary_ms": 74.0
+      },
+      {
+        "n": 16384,
+        "reps": 200,
+        "ms_per_call": 1.05,
+        "roundtrip_rel_err": 1.83e-13,
+        "canary_ms": 72.0
+      },
+      {
+        "n": 32768,
+        "reps": 200,
+        "ms_per_call": 2.485,
+        "roundtrip_rel_err": 2.45e-13,
+        "canary_ms": 81.0
+      },
+      {
+        "n": 65536,
+        "reps": 200,
+        "ms_per_call": 6.045,
+        "roundtrip_rel_err": 5.98e-13,
+        "canary_ms": 80.0
+      },
+      {
+        "n": 262144,
+        "reps": 64,
+        "ms_per_call": 35.74219,
+        "roundtrip_rel_err": 4.49e-13,
+        "canary_ms": 105.0
+      },
+      {
+        "n": 1048576,
+        "reps": 16,
+        "ms_per_call": 251.15625,
+        "roundtrip_rel_err": 1.97e-13,
+        "canary_ms": 113.0
+      },
+      {
+        "n": 4194304,
+        "reps": 4,
+        "ms_per_call": 1235.375,
+        "roundtrip_rel_err": 1.06e-13,
+        "canary_ms": 128.0
+      }
+    ],
+    "fft_2d": [
+      {
+        "m": 32,
+        "reps": 100,
+        "ms_per_call": 0.09,
+        "roundtrip_rel_err": 3.23e-14,
+        "canary_ms": 90.0
+      },
+      {
+        "m": 64,
+        "reps": 100,
+        "ms_per_call": 0.185,
+        "roundtrip_rel_err": 2.92e-14,
+        "canary_ms": 82.0
+      },
+      {
+        "m": 128,
+        "reps": 100,
+        "ms_per_call": 0.305,
+        "roundtrip_rel_err": 2.38e-14,
+        "canary_ms": 93.0
+      },
+      {
+        "m": 256,
+        "reps": 100,
+        "ms_per_call": 0.755,
+        "roundtrip_rel_err": 2.14e-14,
+        "canary_ms": 84.0
+      },
+      {
+        "m": 512,
+        "reps": 64,
+        "ms_per_call": 2.94531,
+        "roundtrip_rel_err": 3.09e-14,
+        "canary_ms": 93.0
+      },
+      {
+        "m": 1024,
+        "reps": 16,
+        "ms_per_call": 6.125,
+        "roundtrip_rel_err": 1.04e-14,
+        "canary_ms": 46.0
+      },
+      {
+        "m": 2048,
+        "reps": 4,
+        "ms_per_call": 52.625,
+        "roundtrip_rel_err": 3.7e-15,
+        "canary_ms": 72.0
+      },
+      {
+        "m": 4096,
+        "reps": 3,
+        "ms_per_call": 132.83333,
+        "roundtrip_rel_err": 5.71e-15,
+        "canary_ms": 79.0
+      }
+    ],
+    "build_thresholds": {
+      "GPUFFT_MIN_N1D": 8192,
+      "GPUFFT_MIN_N2D": 1024
+    }
+  },
+  "fft_cpu_gfortran_1thread": {
+    "description": "ms per call = (forward+inverse round-trip pair)/2; roundtrip_rel_err is the observer",
+    "fft_1d": [
+      {
+        "n": 1024,
+        "reps": 200,
+        "ms_per_call": 0.0375,
+        "roundtrip_rel_err": 7.67e-14,
+        "canary_ms": 848.0
+      },
+      {
+        "n": 4096,
+        "reps": 200,
+        "ms_per_call": 0.1775,
+        "roundtrip_rel_err": 1.62e-13,
+        "canary_ms": 889.0
+      },
+      {
+        "n": 8192,
+        "reps": 200,
+        "ms_per_call": 0.4325,
+        "roundtrip_rel_err": 1.52e-13,
+        "canary_ms": 892.0
+      },
+      {
+        "n": 16384,
+        "reps": 200,
+        "ms_per_call": 1.0375,
+        "roundtrip_rel_err": 1.83e-13,
+        "canary_ms": 899.0
+      },
+      {
+        "n": 32768,
+        "reps": 200,
+        "ms_per_call": 2.4275,
+        "roundtrip_rel_err": 2.47e-13,
+        "canary_ms": 887.0
+      },
+      {
+        "n": 65536,
+        "reps": 200,
+        "ms_per_call": 5.6975,
+        "roundtrip_rel_err": 5.96e-13,
+        "canary_ms": 874.0
+      },
+      {
+        "n": 262144,
+        "reps": 64,
+        "ms_per_call": 34.50781,
+        "roundtrip_rel_err": 4.48e-13,
+        "canary_ms": 946.0
+      },
+      {
+        "n": 1048576,
+        "reps": 16,
+        "ms_per_call": 238.84375,
+        "roundtrip_rel_err": 1.97e-13,
+        "canary_ms": 849.0
+      },
+      {
+        "n": 4194304,
+        "reps": 4,
+        "ms_per_call": 1115.25,
+        "roundtrip_rel_err": 1.06e-13,
+        "canary_ms": 831.0
+      }
+    ],
+    "fft_2d": [
+      {
+        "m": 32,
+        "reps": 100,
+        "ms_per_call": 0.065,
+        "roundtrip_rel_err": 3.16e-14,
+        "canary_ms": 885.0
+      },
+      {
+        "m": 64,
+        "reps": 100,
+        "ms_per_call": 0.25,
+        "roundtrip_rel_err": 2.9e-14,
+        "canary_ms": 892.0
+      },
+      {
+        "m": 128,
+        "reps": 100,
+        "ms_per_call": 1.075,
+        "roundtrip_rel_err": 2.43e-14,
+        "canary_ms": 885.0
+      },
+      {
+        "m": 256,
+        "reps": 100,
+        "ms_per_call": 4.79,
+        "roundtrip_rel_err": 2.14e-14,
+        "canary_ms": 912.0
+      },
+      {
+        "m": 512,
+        "reps": 64,
+        "ms_per_call": 22.77344,
+        "roundtrip_rel_err": 3.09e-14,
+        "canary_ms": 873.0
+      },
+      {
+        "m": 1024,
+        "reps": 16,
+        "ms_per_call": 103.0,
+        "roundtrip_rel_err": 1.04e-14,
+        "canary_ms": 910.0
+      },
+      {
+        "m": 2048,
+        "reps": 4,
+        "ms_per_call": 461.875,
+        "roundtrip_rel_err": 3.7e-15,
+        "canary_ms": 849.0
+      },
+      {
+        "m": 4096,
+        "reps": 3,
+        "ms_per_call": 2240.33333,
+        "roundtrip_rel_err": 5.72e-15,
+        "canary_ms": 879.0
+      }
+    ],
+    "build_thresholds": {
+      "GPUFFT_MIN_N1D": 8192,
+      "GPUFFT_MIN_N2D": 1024
+    }
+  },
+  "fft_cpu_nvfortran_openmp": {
+    "description": "ms per call = (forward+inverse round-trip pair)/2; roundtrip_rel_err is the observer",
+    "fft_1d": [
+      {
+        "n": 1024,
+        "reps": 200,
+        "ms_per_call": 0.03297,
+        "roundtrip_rel_err": 7.86e-14,
+        "canary_ms": 103.938
+      },
+      {
+        "n": 4096,
+        "reps": 200,
+        "ms_per_call": 0.16112,
+        "roundtrip_rel_err": 1.53e-13,
+        "canary_ms": 110.106
+      },
+      {
+        "n": 8192,
+        "reps": 200,
+        "ms_per_call": 0.39743,
+        "roundtrip_rel_err": 1.47e-13,
+        "canary_ms": 113.638
+      },
+      {
+        "n": 16384,
+        "reps": 200,
+        "ms_per_call": 0.94749,
+        "roundtrip_rel_err": 1.8e-13,
+        "canary_ms": 108.647
+      },
+      {
+        "n": 32768,
+        "reps": 200,
+        "ms_per_call": 2.2749,
+        "roundtrip_rel_err": 2.42e-13,
+        "canary_ms": 103.932
+      },
+      {
+        "n": 65536,
+        "reps": 200,
+        "ms_per_call": 5.40953,
+        "roundtrip_rel_err": 5.72e-13,
+        "canary_ms": 100.476
+      },
+      {
+        "n": 262144,
+        "reps": 64,
+        "ms_per_call": 33.05811,
+        "roundtrip_rel_err": 4.49e-13,
+        "canary_ms": 105.994
+      },
+      {
+        "n": 1048576,
+        "reps": 16,
+        "ms_per_call": 217.38503,
+        "roundtrip_rel_err": 1.95e-13,
+        "canary_ms": 110.264
+      },
+      {
+        "n": 4194304,
+        "reps": 4,
+        "ms_per_call": 1397.45213,
+        "roundtrip_rel_err": 1.06e-13,
+        "canary_ms": 99.705
+      }
+    ],
+    "fft_2d": [
+      {
+        "m": 32,
+        "reps": 100,
+        "ms_per_call": 0.08664,
+        "roundtrip_rel_err": 3.78e-14,
+        "canary_ms": 157.237
+      },
+      {
+        "m": 64,
+        "reps": 100,
+        "ms_per_call": 0.21111,
+        "roundtrip_rel_err": 3.05e-14,
+        "canary_ms": 129.245
+      },
+      {
+        "m": 128,
+        "reps": 100,
+        "ms_per_call": 0.2414,
+        "roundtrip_rel_err": 2.73e-14,
+        "canary_ms": 59.928
+      },
+      {
+        "m": 256,
+        "reps": 100,
+        "ms_per_call": 0.55706,
+        "roundtrip_rel_err": 2.46e-14,
+        "canary_ms": 64.813
+      },
+      {
+        "m": 512,
+        "reps": 64,
+        "ms_per_call": 1.62706,
+        "roundtrip_rel_err": 2.72e-14,
+        "canary_ms": 59.109
+      },
+      {
+        "m": 1024,
+        "reps": 16,
+        "ms_per_call": 6.83197,
+        "roundtrip_rel_err": 1.02e-14,
+        "canary_ms": 66.611
+      },
+      {
+        "m": 2048,
+        "reps": 4,
+        "ms_per_call": 32.048,
+        "roundtrip_rel_err": 3.56e-15,
+        "canary_ms": 59.591
+      },
+      {
+        "m": 4096,
+        "reps": 3,
+        "ms_per_call": 135.10517,
+        "roundtrip_rel_err": 5.24e-15,
+        "canary_ms": 60.048
+      }
+    ],
+    "build_thresholds": {
+      "GPUFFT_MIN_N1D": 8192,
+      "GPUFFT_MIN_N2D": 1024
+    }
+  },
+  "qhw": {
+    "description": "complex-potential split-operator propagation (harmonic well + localized absorption, Gaussian wave packet) on 2^k points, 400 steps over 60 a.u.; host = forced host path, dev = forced device path (3 fused kernels + 2 cuFFT per step); rel_diff_dev_host compares p_surv, p_step_min, c_end and the full autocorrelation series",
+    "n_steps": 400,
+    "rows": [
+      {
+        "n": 64,
+        "host_ms": 1.3129,
+        "host_ms_per_step": 0.003282,
+        "dev_ms": 38.1721,
+        "dev_ms_per_step": 0.09543,
+        "rel_diff_dev_host": 8.1e-14,
+        "p_surv": 0.8503507,
+        "abs_c_end": 0.55467,
+        "p_step_min": 0.99959
+      },
+      {
+        "n": 128,
+        "host_ms": 3.2086,
+        "host_ms_per_step": 0.008022,
+        "dev_ms": 38.6134,
+        "dev_ms_per_step": 0.096534,
+        "rel_diff_dev_host": 8.4e-14,
+        "p_surv": 0.8523684,
+        "abs_c_end": 0.69024,
+        "p_step_min": 0.99955
+      },
+      {
+        "n": 256,
+        "host_ms": 5.9858,
+        "host_ms_per_step": 0.014964,
+        "dev_ms": 38.8763,
+        "dev_ms_per_step": 0.097191,
+        "rel_diff_dev_host": 1.3e-14,
+        "p_surv": 0.8525651,
+        "abs_c_end": 0.11524,
+        "p_step_min": 0.99946
+      },
+      {
+        "n": 512,
+        "host_ms": 12.6074,
+        "host_ms_per_step": 0.031519,
+        "dev_ms": 39.5513,
+        "dev_ms_per_step": 0.098878,
+        "rel_diff_dev_host": 1.3e-13,
+        "p_surv": 0.8520828,
+        "abs_c_end": 2e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 1024,
+        "host_ms": 25.3293,
+        "host_ms_per_step": 0.063323,
+        "dev_ms": 43.4883,
+        "dev_ms_per_step": 0.108721,
+        "rel_diff_dev_host": 4.9e-14,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 2048,
+        "host_ms": 50.809,
+        "host_ms_per_step": 0.127023,
+        "dev_ms": 42.4417,
+        "dev_ms_per_step": 0.106104,
+        "rel_diff_dev_host": 1.5e-13,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 4096,
+        "host_ms": 177.683,
+        "host_ms_per_step": 0.444208,
+        "dev_ms": 42.5192,
+        "dev_ms_per_step": 0.106298,
+        "rel_diff_dev_host": 4.8e-13,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 8192,
+        "host_ms": 478.358,
+        "host_ms_per_step": 1.195895,
+        "dev_ms": 50.5206,
+        "dev_ms_per_step": 0.126301,
+        "rel_diff_dev_host": 6.6e-14,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 16384,
+        "host_ms": 1188.75,
+        "host_ms_per_step": 2.971875,
+        "dev_ms": 69.4387,
+        "dev_ms_per_step": 0.173597,
+        "rel_diff_dev_host": 7.2e-14,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 65536,
+        "host_ms": 7372.583,
+        "host_ms_per_step": 18.431457,
+        "dev_ms": 57.7357,
+        "dev_ms_per_step": 0.144339,
+        "rel_diff_dev_host": 1.3e-14,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      }
+    ]
+  },
+  "qhw_cpu_gfortran_openmp": {
+    "description": "complex-potential split-operator propagation (harmonic well + localized absorption, Gaussian wave packet) on 2^k points, 400 steps over 60 a.u.; host = forced host path, dev = forced device path (3 fused kernels + 2 cuFFT per step); rel_diff_dev_host compares p_surv, p_step_min, c_end and the full autocorrelation series",
+    "n_steps": 400,
+    "rows": [
+      {
+        "n": 64,
+        "host_ms": 40.2,
+        "host_ms_per_step": 0.1005,
+        "dev_ms": 24.7273,
+        "dev_ms_per_step": 0.061818,
+        "rel_diff_dev_host": 4.6e-15,
+        "p_surv": 0.8503507,
+        "abs_c_end": 0.55467,
+        "p_step_min": 0.99959
+      },
+      {
+        "n": 128,
+        "host_ms": 37.9,
+        "host_ms_per_step": 0.09475,
+        "dev_ms": 25.5833,
+        "dev_ms_per_step": 0.063958,
+        "rel_diff_dev_host": 1.3e-14,
+        "p_surv": 0.8523684,
+        "abs_c_end": 0.69024,
+        "p_step_min": 0.99955
+      },
+      {
+        "n": 256,
+        "host_ms": 30.6,
+        "host_ms_per_step": 0.0765,
+        "dev_ms": 30.1111,
+        "dev_ms_per_step": 0.075278,
+        "rel_diff_dev_host": 2e-15,
+        "p_surv": 0.8525651,
+        "abs_c_end": 0.11524,
+        "p_step_min": 0.99946
+      },
+      {
+        "n": 512,
+        "host_ms": 42.9,
+        "host_ms_per_step": 0.10725,
+        "dev_ms": 43.0,
+        "dev_ms_per_step": 0.1075,
+        "rel_diff_dev_host": 1.5e-15,
+        "p_surv": 0.8520828,
+        "abs_c_end": 2e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 1024,
+        "host_ms": 69.7143,
+        "host_ms_per_step": 0.174286,
+        "dev_ms": 69.5,
+        "dev_ms_per_step": 0.17375,
+        "rel_diff_dev_host": 3.8e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 2048,
+        "host_ms": 127.3333,
+        "host_ms_per_step": 0.318333,
+        "dev_ms": 130.0,
+        "dev_ms_per_step": 0.325,
+        "rel_diff_dev_host": 9.7e-16,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 4096,
+        "host_ms": 260.0,
+        "host_ms_per_step": 0.65,
+        "dev_ms": 256.0,
+        "dev_ms_per_step": 0.64,
+        "rel_diff_dev_host": 1.7e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 8192,
+        "host_ms": 615.0,
+        "host_ms_per_step": 1.5375,
+        "dev_ms": 621.3333,
+        "dev_ms_per_step": 1.553333,
+        "rel_diff_dev_host": 6.9e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 16384,
+        "host_ms": 1937.0,
+        "host_ms_per_step": 4.8425,
+        "dev_ms": 1727.3333,
+        "dev_ms_per_step": 4.318333,
+        "rel_diff_dev_host": 6.3e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 65536,
+        "host_ms": 6821.0,
+        "host_ms_per_step": 17.0525,
+        "dev_ms": 6070.6667,
+        "dev_ms_per_step": 15.176667,
+        "rel_diff_dev_host": 3e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      }
+    ]
+  },
+  "qhw_cpu_gfortran_1thread": {
+    "description": "complex-potential split-operator propagation (harmonic well + localized absorption, Gaussian wave packet) on 2^k points, 400 steps over 60 a.u.; host = forced host path, dev = forced device path (3 fused kernels + 2 cuFFT per step); rel_diff_dev_host compares p_surv, p_step_min, c_end and the full autocorrelation series",
+    "n_steps": 400,
+    "rows": [
+      {
+        "n": 64,
+        "host_ms": 2.7,
+        "host_ms_per_step": 0.00675,
+        "dev_ms": 2.7,
+        "dev_ms_per_step": 0.00675,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8503507,
+        "abs_c_end": 0.55467,
+        "p_step_min": 0.99959
+      },
+      {
+        "n": 128,
+        "host_ms": 5.8,
+        "host_ms_per_step": 0.0145,
+        "dev_ms": 5.9184,
+        "dev_ms_per_step": 0.014796,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8523684,
+        "abs_c_end": 0.69024,
+        "p_step_min": 0.99955
+      },
+      {
+        "n": 256,
+        "host_ms": 13.0,
+        "host_ms_per_step": 0.0325,
+        "dev_ms": 12.7826,
+        "dev_ms_per_step": 0.031957,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8525651,
+        "abs_c_end": 0.11524,
+        "p_step_min": 0.99946
+      },
+      {
+        "n": 512,
+        "host_ms": 24.7,
+        "host_ms_per_step": 0.06175,
+        "dev_ms": 24.5833,
+        "dev_ms_per_step": 0.061458,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8520828,
+        "abs_c_end": 2e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 1024,
+        "host_ms": 54.8889,
+        "host_ms_per_step": 0.137222,
+        "dev_ms": 53.6,
+        "dev_ms_per_step": 0.134,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 2048,
+        "host_ms": 113.25,
+        "host_ms_per_step": 0.283125,
+        "dev_ms": 112.0,
+        "dev_ms_per_step": 0.28,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 4096,
+        "host_ms": 247.0,
+        "host_ms_per_step": 0.6175,
+        "dev_ms": 255.6667,
+        "dev_ms_per_step": 0.639167,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 8192,
+        "host_ms": 571.0,
+        "host_ms_per_step": 1.4275,
+        "dev_ms": 566.3333,
+        "dev_ms_per_step": 1.415833,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 16384,
+        "host_ms": 1241.0,
+        "host_ms_per_step": 3.1025,
+        "dev_ms": 1235.3333,
+        "dev_ms_per_step": 3.088333,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 65536,
+        "host_ms": 6377.0,
+        "host_ms_per_step": 15.9425,
+        "dev_ms": 6242.6667,
+        "dev_ms_per_step": 15.606667,
+        "rel_diff_dev_host": 0.0,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      }
+    ]
+  },
+  "qhw_cpu_nvfortran_openmp": {
+    "description": "complex-potential split-operator propagation (harmonic well + localized absorption, Gaussian wave packet) on 2^k points, 400 steps over 60 a.u.; host = forced host path, dev = forced device path (3 fused kernels + 2 cuFFT per step); rel_diff_dev_host compares p_surv, p_step_min, c_end and the full autocorrelation series",
+    "n_steps": 400,
+    "rows": [
+      {
+        "n": 64,
+        "host_ms": 19.1658,
+        "host_ms_per_step": 0.047915,
+        "dev_ms": 14.5769,
+        "dev_ms_per_step": 0.036442,
+        "rel_diff_dev_host": 3.8e-15,
+        "p_surv": 0.8503507,
+        "abs_c_end": 0.55467,
+        "p_step_min": 0.99959
+      },
+      {
+        "n": 128,
+        "host_ms": 16.5569,
+        "host_ms_per_step": 0.041392,
+        "dev_ms": 16.6131,
+        "dev_ms_per_step": 0.041533,
+        "rel_diff_dev_host": 3.5e-15,
+        "p_surv": 0.8523684,
+        "abs_c_end": 0.69024,
+        "p_step_min": 0.99955
+      },
+      {
+        "n": 256,
+        "host_ms": 24.8434,
+        "host_ms_per_step": 0.062109,
+        "dev_ms": 24.6431,
+        "dev_ms_per_step": 0.061608,
+        "rel_diff_dev_host": 8.2e-15,
+        "p_surv": 0.8525651,
+        "abs_c_end": 0.11524,
+        "p_step_min": 0.99946
+      },
+      {
+        "n": 512,
+        "host_ms": 35.18,
+        "host_ms_per_step": 0.08795,
+        "dev_ms": 34.8629,
+        "dev_ms_per_step": 0.087157,
+        "rel_diff_dev_host": 1e-15,
+        "p_surv": 0.8520828,
+        "abs_c_end": 2e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 1024,
+        "host_ms": 65.2221,
+        "host_ms_per_step": 0.163055,
+        "dev_ms": 64.215,
+        "dev_ms_per_step": 0.160537,
+        "rel_diff_dev_host": 4.2e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 2048,
+        "host_ms": 117.6428,
+        "host_ms_per_step": 0.294107,
+        "dev_ms": 113.0533,
+        "dev_ms_per_step": 0.282633,
+        "rel_diff_dev_host": 3.1e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 4096,
+        "host_ms": 215.8835,
+        "host_ms_per_step": 0.539709,
+        "dev_ms": 210.814,
+        "dev_ms_per_step": 0.527035,
+        "rel_diff_dev_host": 1e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 8192,
+        "host_ms": 523.15,
+        "host_ms_per_step": 1.307875,
+        "dev_ms": 543.2597,
+        "dev_ms_per_step": 1.358149,
+        "rel_diff_dev_host": 5.6e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 16384,
+        "host_ms": 1409.664,
+        "host_ms_per_step": 3.52416,
+        "dev_ms": 1307.2797,
+        "dev_ms_per_step": 3.268199,
+        "rel_diff_dev_host": 2.7e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      },
+      {
+        "n": 65536,
+        "host_ms": 5124.462,
+        "host_ms_per_step": 12.811155,
+        "dev_ms": 5541.245,
+        "dev_ms_per_step": 13.853113,
+        "rel_diff_dev_host": 6.9e-15,
+        "p_surv": 0.8520827,
+        "abs_c_end": 3e-05,
+        "p_step_min": 0.99947
+      }
+    ]
+  },
+  "bench_gpu": {
+    "description": "benchmarks/bench_gpu.f90 (5-call means on the GPU + cuBLAS build)",
+    "sop_48cubed_8terms_ms": 0.5438,
+    "fft_1d_2pow22_ms": 8.9243,
+    "fft_2d_4096sq_ms": 38.2368,
+    "fft_1d_roundtrip_rel_err": 1.444535e-15,
+    "fft_2d_roundtrip_rel_err": 3.746471e-15
+  },
+  "additional_sessions": {
+    "2026-12-25_interactive": {
+      "session_id": "2026-12-25_interactive",
+      "kind": "transcribed_interactive_session",
+      "provenance": {
+        "date_local": "2026-12-25 (CST)",
+        "how_recorded": "Values printed by the benchmark programs to the console during an interactive agent session and transcribed into this file by the agent from the session record on 2026-12-26. The console logs themselves were not written to disk, so this file is SECONDARY evidence: prefer the raw-log session (provenance.raw_results_dir) wherever both exist and differ.",
+        "gpu_state": "NVIDIA-SMI checked before each timed block: utilization 0%, no other compute processes",
+        "cpu_load": "not recorded per timing block",
+        "code_state": "Released algorithms for the cuBLAS device path and for the host path (final single-column form). The exact revision of the hand-written OpenACC path at the time of the device_acc_fallback readings was not recorded; it predates the final release, so treat device_acc_fallback as indicative.",
+        "hardware": "NVIDIA A100-SXM4-40GB; AMD EPYC 9654 (192 cores)",
+        "software": "NVIDIA nvfortran 25.5 (-acc=gpu -cudalib=cufft -cudalib=cublas -DGM_HAVE_CUBLAS); gfortran -fopenmp",
+        "workload": "sop_apply_3d, 8 terms (7 non-zero), dense random factor matrices; same workload as benchmarks/bench_sop.f90"
+      },
+      "sop_apply_3d": {
+        "openmp_threads": 32,
+        "rows": [
+          {
+            "n1": 6,
+            "n2": 6,
+            "n3": 6,
+            "points": 216,
+            "terms": 8,
+            "gflop_per_call": 5.4e-05,
+            "device_cublas_ms": 0.1925,
+            "device_cublas_gflops": 0.3,
+            "host_serial_nvfortran_ms": 0.0128,
+            "host_serial_nvfortran_gflops": 4.25,
+            "host_gfortran_openmp32_ms": 0.3,
+            "host_gfortran_openmp32_gflops": 0.18,
+            "host_gfortran_1thread_ms": 0.1,
+            "host_gfortran_1thread_gflops": 0.54,
+            "speedup_cublas_vs_gfortran_openmp32": 1.56,
+            "speedup_cublas_vs_host_serial_nvfortran": 0.07
+          },
+          {
+            "n1": 8,
+            "n2": 8,
+            "n3": 8,
+            "points": 512,
+            "terms": 8,
+            "gflop_per_call": 0.000172,
+            "device_cublas_ms": 0.1641,
+            "device_cublas_gflops": 1.0,
+            "host_serial_nvfortran_ms": 0.038,
+            "host_serial_nvfortran_gflops": 4.53,
+            "host_gfortran_openmp32_ms": 0.35,
+            "host_gfortran_openmp32_gflops": 0.49,
+            "host_gfortran_1thread_ms": 0.3,
+            "host_gfortran_1thread_gflops": 0.57,
+            "speedup_cublas_vs_gfortran_openmp32": 2.13,
+            "speedup_cublas_vs_host_serial_nvfortran": 0.23
+          },
+          {
+            "n1": 10,
+            "n2": 10,
+            "n3": 10,
+            "points": 1000,
+            "terms": 8,
+            "gflop_per_call": 0.00042,
+            "device_cublas_ms": 0.1671,
+            "device_cublas_gflops": 2.5,
+            "host_serial_nvfortran_ms": 0.091,
+            "host_serial_nvfortran_gflops": 4.62,
+            "host_gfortran_openmp32_ms": 0.55,
+            "host_gfortran_openmp32_gflops": 0.76,
+            "host_gfortran_1thread_ms": 0.75,
+            "host_gfortran_1thread_gflops": 0.56,
+            "speedup_cublas_vs_gfortran_openmp32": 3.29,
+            "speedup_cublas_vs_host_serial_nvfortran": 0.54
+          },
+          {
+            "n1": 12,
+            "n2": 12,
+            "n3": 12,
+            "points": 1728,
+            "terms": 8,
+            "gflop_per_call": 0.000871,
+            "device_cublas_ms": 0.188,
+            "device_cublas_gflops": 4.6,
+            "host_serial_nvfortran_ms": 0.18,
+            "host_serial_nvfortran_gflops": 4.84,
+            "host_gfortran_openmp32_ms": 0.65,
+            "host_gfortran_openmp32_gflops": 1.34,
+            "host_gfortran_1thread_ms": 1.45,
+            "host_gfortran_1thread_gflops": 0.6,
+            "speedup_cublas_vs_gfortran_openmp32": 3.46,
+            "speedup_cublas_vs_host_serial_nvfortran": 0.96
+          },
+          {
+            "n1": 16,
+            "n2": 16,
+            "n3": 16,
+            "points": 4096,
+            "terms": 8,
+            "gflop_per_call": 0.002753,
+            "device_cublas_ms": 0.1669,
+            "device_cublas_gflops": 16.5,
+            "host_serial_nvfortran_ms": 0.5326,
+            "host_serial_nvfortran_gflops": 5.17,
+            "host_gfortran_openmp32_ms": 1.05,
+            "host_gfortran_openmp32_gflops": 2.62,
+            "host_gfortran_1thread_ms": 4.55,
+            "host_gfortran_1thread_gflops": 0.6,
+            "speedup_cublas_vs_gfortran_openmp32": 6.29,
+            "speedup_cublas_vs_host_serial_nvfortran": 3.19,
+            "device_acc_fallback_ms": 0.314,
+            "device_acc_fallback_gflops": 8.8,
+            "speedup_cublas_vs_acc_fallback": 1.88
+          },
+          {
+            "n1": 24,
+            "n2": 24,
+            "n3": 24,
+            "points": 13824,
+            "terms": 8,
+            "gflop_per_call": 0.013935,
+            "device_cublas_ms": 0.2307,
+            "device_cublas_gflops": 60.4,
+            "host_serial_nvfortran_ms": 2.7176,
+            "host_serial_nvfortran_gflops": 5.13,
+            "host_gfortran_openmp32_ms": 2.8,
+            "host_gfortran_openmp32_gflops": 4.98,
+            "host_gfortran_1thread_ms": 23.0,
+            "host_gfortran_1thread_gflops": 0.61,
+            "speedup_cublas_vs_gfortran_openmp32": 12.14,
+            "speedup_cublas_vs_host_serial_nvfortran": 11.78,
+            "device_acc_fallback_ms": 0.333,
+            "device_acc_fallback_gflops": 41.8,
+            "speedup_cublas_vs_acc_fallback": 1.44
+          },
+          {
+            "n1": 32,
+            "n2": 32,
+            "n3": 32,
+            "points": 32768,
+            "terms": 8,
+            "gflop_per_call": 0.04404,
+            "device_cublas_ms": 0.2421,
+            "device_cublas_gflops": 181.9,
+            "host_serial_nvfortran_ms": 8.9979,
+            "host_serial_nvfortran_gflops": 4.89,
+            "host_gfortran_openmp32_ms": 5.4,
+            "host_gfortran_openmp32_gflops": 8.16,
+            "host_gfortran_1thread_ms": 73.0,
+            "host_gfortran_1thread_gflops": 0.6,
+            "speedup_cublas_vs_gfortran_openmp32": 22.3,
+            "speedup_cublas_vs_host_serial_nvfortran": 37.17,
+            "device_acc_fallback_ms": 0.449,
+            "device_acc_fallback_gflops": 98.1,
+            "speedup_cublas_vs_acc_fallback": 1.85
+          },
+          {
+            "n1": 40,
+            "n2": 40,
+            "n3": 40,
+            "points": 64000,
+            "terms": 8,
+            "gflop_per_call": 0.10752,
+            "device_cublas_ms": 0.3353,
+            "device_cublas_gflops": 320.7,
+            "host_serial_nvfortran_ms": 21.69,
+            "host_serial_nvfortran_gflops": 4.96,
+            "host_gfortran_openmp32_ms": 13.2,
+            "host_gfortran_openmp32_gflops": 8.15,
+            "host_gfortran_1thread_ms": 177,
+            "host_gfortran_1thread_gflops": 0.61,
+            "speedup_cublas_vs_gfortran_openmp32": 39.37,
+            "speedup_cublas_vs_host_serial_nvfortran": 64.69,
+            "device_acc_fallback_ms": 0.558,
+            "device_acc_fallback_gflops": 192.7,
+            "speedup_cublas_vs_acc_fallback": 1.66
+          },
+          {
+            "n1": 48,
+            "n2": 48,
+            "n3": 48,
+            "points": 110592,
+            "terms": 8,
+            "gflop_per_call": 0.222953,
+            "device_cublas_ms": 0.4154,
+            "device_cublas_gflops": 536.7,
+            "host_serial_nvfortran_ms": 44.26,
+            "host_serial_nvfortran_gflops": 5.04,
+            "host_gfortran_openmp32_ms": 23.2,
+            "host_gfortran_openmp32_gflops": 9.61,
+            "host_gfortran_1thread_ms": 363,
+            "host_gfortran_1thread_gflops": 0.61,
+            "speedup_cublas_vs_gfortran_openmp32": 55.85,
+            "speedup_cublas_vs_host_serial_nvfortran": 106.55,
+            "device_acc_fallback_ms": 0.937,
+            "device_acc_fallback_gflops": 237.9,
+            "speedup_cublas_vs_acc_fallback": 2.26
+          },
+          {
+            "n1": 64,
+            "n2": 64,
+            "n3": 64,
+            "points": 262144,
+            "terms": 8,
+            "gflop_per_call": 0.704643,
+            "device_cublas_ms": 0.6145,
+            "device_cublas_gflops": 1146.7,
+            "host_serial_nvfortran_ms": 139.07,
+            "host_serial_nvfortran_gflops": 5.07,
+            "host_gfortran_openmp32_ms": 57.75,
+            "host_gfortran_openmp32_gflops": 12.2,
+            "host_gfortran_1thread_ms": 1170,
+            "host_gfortran_1thread_gflops": 0.6,
+            "speedup_cublas_vs_gfortran_openmp32": 93.98,
+            "speedup_cublas_vs_host_serial_nvfortran": 226.31,
+            "device_acc_fallback_ms": 2.011,
+            "device_acc_fallback_gflops": 350.4,
+            "speedup_cublas_vs_acc_fallback": 3.27
+          },
+          {
+            "n1": 80,
+            "n2": 80,
+            "n3": 80,
+            "points": 512000,
+            "terms": 8,
+            "gflop_per_call": 1.72032,
+            "device_cublas_ms": 0.9708,
+            "device_cublas_gflops": 1772.1,
+            "host_serial_nvfortran_ms": 340.2,
+            "host_serial_nvfortran_gflops": 5.06,
+            "host_gfortran_openmp32_ms": 135.3,
+            "host_gfortran_openmp32_gflops": 12.71,
+            "host_gfortran_1thread_ms": 2798,
+            "host_gfortran_1thread_gflops": 0.61,
+            "speedup_cublas_vs_gfortran_openmp32": 139.37,
+            "speedup_cublas_vs_host_serial_nvfortran": 350.43,
+            "device_acc_fallback_ms": 4.185,
+            "device_acc_fallback_gflops": 411.1,
+            "speedup_cublas_vs_acc_fallback": 4.31
+          },
+          {
+            "n1": 96,
+            "n2": 96,
+            "n3": 96,
+            "points": 884736,
+            "terms": 8,
+            "gflop_per_call": 3.567256,
+            "device_cublas_ms": 1.585,
+            "device_cublas_gflops": 2250.6,
+            "host_serial_nvfortran_ms": 698.6,
+            "host_serial_nvfortran_gflops": 5.11,
+            "host_gfortran_openmp32_ms": 255.0,
+            "host_gfortran_openmp32_gflops": 13.99,
+            "host_gfortran_1thread_ms": 5789,
+            "host_gfortran_1thread_gflops": 0.62,
+            "speedup_cublas_vs_gfortran_openmp32": 160.88,
+            "speedup_cublas_vs_host_serial_nvfortran": 440.76,
+            "device_acc_fallback_ms": 8.854,
+            "device_acc_fallback_gflops": 402.9,
+            "speedup_cublas_vs_acc_fallback": 5.59
+          },
+          {
+            "n1": 128,
+            "n2": 128,
+            "n3": 128,
+            "points": 2097152,
+            "terms": 8,
+            "gflop_per_call": 11.274289,
+            "device_cublas_ms": 3.1105,
+            "device_cublas_gflops": 3624.6,
+            "host_serial_nvfortran_ms": 2872.5,
+            "host_serial_nvfortran_gflops": 3.92,
+            "host_gfortran_openmp32_ms": 739.0,
+            "host_gfortran_openmp32_gflops": 15.26,
+            "host_gfortran_1thread_ms": 18250,
+            "host_gfortran_1thread_gflops": 0.62,
+            "speedup_cublas_vs_gfortran_openmp32": 237.58,
+            "speedup_cublas_vs_host_serial_nvfortran": 923.48,
+            "device_acc_fallback_ms": 23.769,
+            "device_acc_fallback_gflops": 474.3,
+            "speedup_cublas_vs_acc_fallback": 7.64
+          }
+        ]
+      },
+      "cublas_kernels": {
+        "description": "per-GEMM device time (min of 6) and throughput for the three contractions of one SOP term; relative error against a naive host reference",
+        "rows": [
+          {
+            "n": 32,
+            "k1_us": 13.0,
+            "k1_tflops": 0.161,
+            "k2_us": 20.0,
+            "k2_tflops": 0.105,
+            "k3_us": 13.0,
+            "k3_tflops": 0.161
+          },
+          {
+            "n": 48,
+            "k1_us": 15.0,
+            "k1_tflops": 0.708,
+            "k2_us": 24.0,
+            "k2_tflops": 0.442,
+            "k3_us": 15.0,
+            "k3_tflops": 0.708
+          },
+          {
+            "n": 64,
+            "k1_us": 21.0,
+            "k1_tflops": 1.598,
+            "k2_us": 26.0,
+            "k2_tflops": 1.291,
+            "k3_us": 18.0,
+            "k3_tflops": 1.864
+          },
+          {
+            "n": 96,
+            "k1_us": 43.0,
+            "k1_tflops": 3.95,
+            "k2_us": 45.0,
+            "k2_tflops": 3.775,
+            "k3_us": 38.0,
+            "k3_tflops": 4.47
+          },
+          {
+            "n": 128,
+            "k1_us": 62.0,
+            "k1_tflops": 8.659,
+            "k2_us": 74.0,
+            "k2_tflops": 7.255,
+            "k3_us": 68.0,
+            "k3_tflops": 7.895
+          }
+        ],
+        "rel_err_max_over_all_sizes": 2.6e-16
+      },
+      "nsys_trace_128cubed": {
+        "description": "NVIDIA Nsight Systems trace of sop_apply_3d at 128^3 (cuBLAS build)",
+        "k1_us_per_term": 53.6,
+        "k2_us_per_term": 64.0,
+        "k3_us_per_term": 57.6,
+        "h2d_16.78MB_ms": 0.72,
+        "d2h_16.78MB_ms": 0.78
+      },
+      "hand_written_acc_kernels_64cubed": {
+        "description": "Nsight Systems kernel durations of the hand-written OpenACC dot-product kernels at 64^3; 71-89 registers per thread",
+        "k1_us": 158,
+        "k2_us": 37,
+        "k3_us": 44
+      },
+      "regression_variants_sop_ms": {
+        "description": "sop_apply_3d timings for intermediate code variants that were rejected (documented so that earlier numbers circulating in commit messages can be interpreted). Conditions (build, thread count, revision) of these one-off readings were not recorded in full; treat them as indicative only.",
+        "host_nvfortran_dot_product_form_128cubed_ms": 88977.0,
+        "acc_gang_only_mapping_ms": {
+          "48": 6.39,
+          "64": 14.48,
+          "80": 33.33,
+          "96": 51.93,
+          "128": 139.69
+        },
+        "hand_written_acc_kernels_first_correct_mapping_128cubed_ms": 24.4
+      },
+      "acc_access_micro_64cubed": {
+        "description": "benchmarks/bench_acc_access.f90: one-output-per-thread dot-product kernels on a 64^3 grid, mean of 20; variants differ only in the two operand indices",
+        "rows": [
+          {
+            "variant": "v1",
+            "operands": "a(k,i1)*x(k,i2,i3)   (sop dim-1 contraction)",
+            "us_per_call": 170.3
+          },
+          {
+            "variant": "v2",
+            "operands": "a(k,i2)*x(k,i2,i3)   (both operands broadcast)",
+            "us_per_call": 32.9
+          },
+          {
+            "variant": "v3",
+            "operands": "a(k,i1)*x(k,i1,i3)   (both operands per-lane)",
+            "us_per_call": 300.9
+          },
+          {
+            "variant": "v4",
+            "operands": "a(k,i1) only",
+            "us_per_call": 156.6
+          },
+          {
+            "variant": "v5",
+            "operands": "x(k,i2,i3) only (broadcast)",
+            "us_per_call": 20.0
+          },
+          {
+            "variant": "v6",
+            "operands": "v1 with gang collapse(2) + separate vector dim",
+            "us_per_call": 166.7
+          }
+        ]
+      }
+    }
+  }
+}

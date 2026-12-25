@@ -1,0 +1,21 @@
+2026-12-25T16:32:53Z
+--- uname
+Linux xb002.qdmovie.edu.cn 6.12.0-211.49.1.el10_2.x86_64 #1 SMP PREEMPT_DYNAMIC Thu Aug 20 14:59:37 UTC 2026 x86_64 GNU/Linux
+--- nvfortran
+NVIDIA Compilers and Tools
+Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+--- gfortran
+GNU Fortran (GCC) 14.3.1 20251022 (Red Hat 14.3.1-4)
+--- nvidia-smi
+name, driver_version, memory.total [MiB], clocks.max.sm [MHz], compute_cap
+NVIDIA A100-SXM4-40GB, 610.57.04, 40960 MiB, 1410 MHz, 8.0
+--- lscpu
+CPU(s):                                  192
+Model name:                              AMD EPYC 9654 96-Core Processor
+Thread(s) per core:                      1
+CPU(s) scaling MHz:                      81%
+CPU max MHz:                             3709.3569
+CPU min MHz:                             1500.0000
+NUMA node(s):                            2
+--- load
+ 00:32:53 up 100 days, 14:02,  2 users,  load average: 165.62, 184.47, 235.88

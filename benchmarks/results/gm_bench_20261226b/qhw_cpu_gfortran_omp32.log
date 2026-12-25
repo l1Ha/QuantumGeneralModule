@@ -1,0 +1,21 @@
+[bench_qhw] gpu_fft_available= F  gpu_fft_ready= F  OMP_NUM_THREADS=32
+[canary] 12.8 GiB stream:    117.000 ms
+  N=    64  host   40.2000 ms =  0.100500 ms/step  dev   24.7273 ms =  0.061818 ms/step  rel diff= 4.6E-15  P_surv=0.8503507  |C(T)|=0.55467  P_min=0.99959
+[canary] 12.8 GiB stream:     54.000 ms
+  N=   128  host   37.9000 ms =  0.094750 ms/step  dev   25.5833 ms =  0.063958 ms/step  rel diff= 1.3E-14  P_surv=0.8523684  |C(T)|=0.69024  P_min=0.99955
+[canary] 12.8 GiB stream:     39.000 ms
+  N=   256  host   30.6000 ms =  0.076500 ms/step  dev   30.1111 ms =  0.075278 ms/step  rel diff= 2.0E-15  P_surv=0.8525651  |C(T)|=0.11524  P_min=0.99946
+[canary] 12.8 GiB stream:     38.000 ms
+  N=   512  host   42.9000 ms =  0.107250 ms/step  dev   43.0000 ms =  0.107500 ms/step  rel diff= 1.5E-15  P_surv=0.8520828  |C(T)|=0.00002  P_min=0.99947
+[canary] 12.8 GiB stream:     36.000 ms
+  N=  1024  host   69.7143 ms =  0.174286 ms/step  dev   69.5000 ms =  0.173750 ms/step  rel diff= 3.8E-15  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     37.000 ms
+  N=  2048  host  127.3333 ms =  0.318333 ms/step  dev  130.0000 ms =  0.325000 ms/step  rel diff= 9.7E-16  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     35.000 ms
+  N=  4096  host  260.0000 ms =  0.650000 ms/step  dev  256.0000 ms =  0.640000 ms/step  rel diff= 1.7E-15  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     36.000 ms
+  N=  8192  host  615.0000 ms =  1.537500 ms/step  dev  621.3333 ms =  1.553333 ms/step  rel diff= 6.9E-15  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:    122.000 ms
+  N= 16384  host 1937.0000 ms =  4.842500 ms/step  dev 1727.3333 ms =  4.318333 ms/step  rel diff= 6.3E-15  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     72.000 ms
+  N= 65536  host 6821.0000 ms = 17.052500 ms/step  dev 6070.6667 ms = 15.176667 ms/step  rel diff= 3.0E-15  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947

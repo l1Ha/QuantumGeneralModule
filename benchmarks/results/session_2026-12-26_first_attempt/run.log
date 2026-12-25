@@ -1,0 +1,37 @@
+[run_server_benchmarks] building four trees
+[run_server_benchmarks] waiting up to 3600s for a quiet window (GPU idle, load1 <= 48)
+[run_server_benchmarks] building four trees
+[run_server_benchmarks] BUILD FAILED: /storage/home/lih/BM_g
+[run_server_benchmarks] building four trees
+[run_server_benchmarks] waiting up to 300s for a quiet window (GPU idle, load1 <= 150)
+[run_server_benchmarks] WARNING: no quiet window within 300s; recording contended measurements
+load_before_session:  00:38:44 up 100 days, 14:08,  3 users,  load average: 183.93, 181.82, 217.97
+[run_server_benchmarks] === GPU + cuBLAS tree: /storage/home/lih/BM_g
+[run_server_benchmarks] WARNING: GPU is not idle for sop_gpu_cublas; recording contended measurement
+[run_server_benchmarks] running bench_sop in /storage/home/lih/BM_g -> sop_gpu_cublas.log
+[run_server_benchmarks]   exit=0 lines=28
+[run_server_benchmarks] WARNING: GPU is not idle for fft_gpu; recording contended measurement
+[run_server_benchmarks] running bench_fft_scale in /storage/home/lih/BM_g -> fft_gpu.log
+[run_server_benchmarks]   exit=127 lines=3
+[run_server_benchmarks] WARNING: GPU is not idle for qhw_gpu; recording contended measurement
+[run_server_benchmarks] running bench_qhw in /storage/home/lih/BM_g -> qhw_gpu.log
+[run_server_benchmarks]   exit=0 lines=21
+[run_server_benchmarks] WARNING: GPU is not idle for cublas_kernels; recording contended measurement
+[run_server_benchmarks] running bench_cublas_kernels in /storage/home/lih/BM_g -> cublas_kernels.log
+[run_server_benchmarks]   exit=127 lines=3
+[run_server_benchmarks] running bench_acc_access in /storage/home/lih/BM_g -> acc_access.log
+[run_server_benchmarks]   exit=0 lines=8
+[run_server_benchmarks] running bench_gpu in /storage/home/lih/BM_g -> bench_gpu.log
+[run_server_benchmarks]   exit=0 lines=10
+[run_server_benchmarks] === GPU + hand-written OpenACC kernels tree: /storage/home/lih/BM_f
+[run_server_benchmarks] WARNING: GPU is not idle for sop_gpu_fallback; recording contended measurement
+[run_server_benchmarks] running bench_sop in /storage/home/lih/BM_f -> sop_gpu_fallback.log
+[run_server_benchmarks]   exit=0 lines=28
+[run_server_benchmarks] === CPU trees (OMP_NUM_THREADS=32 and 1)
+[run_server_benchmarks] running bench_sop in /storage/home/lih/BM_a -> sop_cpu_gfortran_omp32.log
+[run_server_benchmarks]   exit=0 lines=28
+[run_server_benchmarks] running bench_fft_scale in /storage/home/lih/BM_a -> fft_cpu_gfortran_omp32.log
+[run_server_benchmarks]   exit=2 lines=55
+[run_server_benchmarks] running bench_qhw in /storage/home/lih/BM_a -> qhw_cpu_gfortran_omp32.log
+[run_server_benchmarks]   exit=0 lines=21
+[run_server_benchmarks] running bench_sop in /storage/home/lih/BM_a -> sop_cpu_gfortran_omp1.log

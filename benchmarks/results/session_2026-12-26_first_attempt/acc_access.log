@@ -1,0 +1,8 @@
+[bench_acc_access] n^3 grid, n =  64; us per call (mean of 20)
+  v1  a(k,i1)*x(k,i2,i3)   (sop dim-1 contraction):   138.8 us   sum(o) =   0.000000E+00
+  v2  a(k,i2)*x(k,i2,i3)   (both operands broadcast):    28.3 us   sum(o) =   0.000000E+00
+  v3  a(k,i1)*x(k,i1,i3)   (both operands per-lane):   236.4 us   sum(o) =   0.000000E+00
+  v4  a(k,i1) only:   124.2 us   sum(o) =   0.000000E+00
+  v5  x(k,i2,i3) only (broadcast):    18.2 us   sum(o) =   0.000000E+00
+  v6  v1 with gang collapse(2) + separate vector dim:   131.9 us   sum(o) =   0.000000E+00
+[bench_acc_access] done

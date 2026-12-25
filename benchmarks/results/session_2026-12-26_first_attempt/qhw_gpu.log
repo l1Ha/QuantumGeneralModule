@@ -1,0 +1,21 @@
+[bench_qhw] gpu_fft_available= T  gpu_fft_ready= T  OMP_NUM_THREADS=unset
+[canary] 12.8 GiB stream:     21.721 ms
+  N=    64  host    1.5763 ms =   0.004 ms/step  dev    0.0810 ms =   0.000 ms/step  rel diff= 1.8+308  P_surv=0.8503507  |C(T)|=0.55467  P_min=0.99959
+[canary] 12.8 GiB stream:     21.616 ms
+  N=   128  host    3.4268 ms =   0.009 ms/step  dev   35.3578 ms =   0.088 ms/step  rel diff= 8.4E-14  P_surv=0.8523684  |C(T)|=0.69024  P_min=0.99955
+[canary] 12.8 GiB stream:     21.621 ms
+  N=   256  host    6.8730 ms =   0.017 ms/step  dev   35.9233 ms =   0.090 ms/step  rel diff= 1.3E-14  P_surv=0.8525651  |C(T)|=0.11524  P_min=0.99946
+[canary] 12.8 GiB stream:     21.564 ms
+  N=   512  host   13.7573 ms =   0.034 ms/step  dev   36.5706 ms =   0.091 ms/step  rel diff= 1.3E-13  P_surv=0.8520828  |C(T)|=0.00002  P_min=0.99947
+[canary] 12.8 GiB stream:     21.597 ms
+  N=  1024  host   28.3996 ms =   0.071 ms/step  dev   37.5297 ms =   0.094 ms/step  rel diff= 4.9E-14  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     21.666 ms
+  N=  2048  host   59.4192 ms =   0.149 ms/step  dev   41.9951 ms =   0.105 ms/step  rel diff= 1.5E-13  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     21.656 ms
+  N=  4096  host  171.6983 ms =   0.429 ms/step  dev   41.0493 ms =   0.103 ms/step  rel diff= 4.8E-13  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     21.620 ms
+  N=  8192  host  463.6810 ms =   1.159 ms/step  dev   50.2264 ms =   0.126 ms/step  rel diff= 6.6E-14  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     21.629 ms
+  N= 16384  host 1213.9330 ms =   3.035 ms/step  dev   78.1603 ms =   0.195 ms/step  rel diff= 7.2E-14  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947
+[canary] 12.8 GiB stream:     21.631 ms
+  N= 65536  host 7235.6340 ms =  18.089 ms/step  dev   60.0582 ms =   0.150 ms/step  rel diff= 1.3E-14  P_surv=0.8520827  |C(T)|=0.00003  P_min=0.99947

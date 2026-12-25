@@ -1,0 +1,3 @@
+FIO-F-235/formatted write/unit=6/edit descriptor does not match item type.
+ File name = 'stdout ',    formatted, sequential access   record = 3
+ In source file /storage/home/lih/BM_g/benchmarks/bench_cublas_kernels.f90, at line number 96
