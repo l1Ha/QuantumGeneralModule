@@ -76,9 +76,10 @@ def parse_states(results: Path) -> dict:
 
 
 def parse_node_state(results: Path) -> dict:
-    """会话级节点状态: 安静窗口判定 + 计时期间是否有其它 GPU 计算进程。"""
+    """会话级节点状态: 安静窗口判定 + 各 GPU 基准开跑前的读数 + 计时期间是否有其它 GPU 计算进程。"""
     ns: dict = {"gpu_idle_at_start": None, "cpu_quiet_at_start": None, "idle_window": None,
-                "gpu_contended_benchmarks": [], "gpu_idle_benchmarks": []}
+                "gpu_contended_benchmarks": [], "gpu_flagged_by_utilization_only": [],
+                "gpu_idle_benchmarks": []}
     w = results / "window.state"
     if w.is_file():
         txt = w.read_text(errors="replace")
@@ -106,11 +107,46 @@ def parse_node_state(results: Path) -> dict:
         m = re.search(r"load average: (\S+)", c.read_text(errors="replace"))
         if m:
             ns["load1_before_cpu_benchmarks"] = m.group(1).rstrip(",")
+    # 每个 GPU 基准开跑前的读数 (状态行里的第一组三元组; 新格式在同一行追加全部读数)
+    # 与基准内部金丝雀 (12.8 GiB 流读) 的时间范围。
+    before: dict = {}
     for p in sorted(results.glob("*.state")):
         if p.name in ("window.state", "cpu.state", "after.state"):
             continue
         txt = p.read_text(errors="replace")
-        (ns["gpu_contended_benchmarks"] if "CONTENDED" in txt else ns["gpu_idle_benchmarks"]).append(p.stem)
+        rec: dict = {"script_label": "CONTENDED" if "CONTENDED" in txt else "idle"}
+        m = re.search(r"gpu_utilization_percent=(\S+) other_compute_processes=(\S+) load1=(\S+)", txt)
+        if m:
+            try:
+                rec["gpu_utilization_percent"] = float(m.group(1))
+                rec["other_compute_processes"] = int(m.group(2))
+            except ValueError:
+                rec["gpu_utilization_percent"], rec["other_compute_processes"] = m.group(1), m.group(2)
+            rec["load1"] = m.group(3).rstrip("),")
+        before[p.stem] = rec
+    ns["gpu_state_before_each_benchmark"] = before
+
+    def _shared(rec: dict) -> bool:
+        try:
+            return int(rec.get("other_compute_processes", 0)) > 0
+        except (TypeError, ValueError):
+            return True
+
+    # 只有"开跑时确有其它计算进程"才算争用。脚本的 CONTENDED 标签还覆盖"利用率读数 > 10%
+    # 但无其它进程"的情形 (nvidia-smi 的利用率是上一采样周期的均值, 前一个基准刚退出时
+    # 读数会滞后非零), 这类单独列出; 计时期间是否真有干扰看基准内部的金丝雀范围。
+    ns["gpu_contended_benchmarks"] = [b for b, r in before.items() if _shared(r)]
+    ns["gpu_flagged_by_utilization_only"] = [
+        b for b, r in before.items() if not _shared(r) and r["script_label"] == "CONTENDED"]
+    ns["gpu_idle_benchmarks"] = [b for b, r in before.items() if r["script_label"] == "idle"]
+    canary: dict = {}
+    for p in sorted(results.glob("*.log")):
+        vals = [fnum(x) for x in re.findall(
+            r"\[canary\] 12\.8 GiB stream:\s*(" + NUM + r") ms", p.read_text(errors="replace"))]
+        if vals:
+            canary[p.stem] = [min(vals), max(vals)]
+    if canary:
+        ns["canary_12p8GiB_ms_range"] = canary
     return ns
 
 
@@ -283,6 +319,8 @@ def main() -> int:
                     help="可选: 本地 gfortran 回归所用编译器版本字符串 (写入 provenance.software.local_gfortran)")
     ap.add_argument("--notes", type=Path, default=None,
                     help="可选 JSON: 另一次会话的测量 (如交互式会话的转录数据), 以 session_id 为键并入 additional_sessions")
+    ap.add_argument("--status-file", type=Path, default=None,
+                    help="可选: 回归驱动写出的 KEY=VALUE 状态文件 (如服务器上的 GM_reg_status.txt, 含 ELAPSED_S), 原样并入 provenance.regression_status")
     args = ap.parse_args()
 
     res = args.results_dir.resolve()
@@ -311,8 +349,10 @@ def main() -> int:
             "node_state": parse_node_state(res),
             "timing_protocol": (
                 "wall-clock per call; result observers (checksums, round-trip errors) defeat dead-code "
-                "elimination; each benchmark prints a device-resident 12.8 GiB stream canary before each "
-                "timed section to reveal contention from other processes sharing the GPU"
+                "elimination; bench_sop, bench_fft_scale, bench_qhw and bench_gpu print a device-resident 12.8 GiB "
+                "stream canary before each timed section to reveal contention from other processes sharing the GPU "
+                "(ranges in provenance.node_state.canary_12p8GiB_ms_range); bench_cublas_kernels and bench_acc_access "
+                "have no canary and rely on repeated calls (min of 6, mean of 20) compared against a host reference"
             ),
         },
         "dispatch_thresholds": {
@@ -338,6 +378,16 @@ def main() -> int:
             metrics["regression"][label] = parse_regression(pth)
         else:
             print(f"[build_metrics] regression log missing: {pth}", file=sys.stderr)
+    if args.status_file and args.status_file.is_file():
+        status: dict = {}
+        for ln in args.status_file.read_text(errors="replace").splitlines():
+            k, sep, v = ln.partition("=")
+            if sep and k.strip():
+                status[k.strip()] = v.strip()
+        if status:
+            metrics["provenance"]["regression_status"] = status
+    elif args.status_file:
+        print(f"[build_metrics] status file missing: {args.status_file}", file=sys.stderr)
 
     # ---- SOP ----
     g_cublas = parse_sop_log(res / "sop_gpu_cublas.log")

@@ -6679,8 +6679,9 @@ ms（分块缓存收益）。(b) 20 线程下各核心墙钟时间（对数轴�
 \item
   \href{https://github.com/l1Ha/QuantumGeneralModule/blob/main/scripts/validate_benchmark.py}{scripts/validate\_benchmark.py}
 \item
-  \texttt{src/mod\_linear\_algebra.f90}（\texttt{transpose\_blocked}）；基线记录
-  \texttt{benchmarks/baseline.json}
+  \texttt{src/mod\_linear\_algebra.f90}（\texttt{fft\_2d}
+  内联的分块转置：第 2、4 步，块长 32，\texttt{collapse(2)}
+  块级并行）；基线记录 \texttt{benchmarks/baseline.json}
 \end{itemize}
 
 \hypertarget{ux5f15ux7528ux4e0eux5f00ux6e90ux89c4ux8303}{%
@@ -8353,21 +8354,43 @@ DOI。若引用开源软件，应给出项目地址和许可证。若未来引�
   是否需要重新标定物理参数。
 \end{enumerate}
 
-\textbf{GPU（OpenACC/NVHPC）实测（A100-SXM4-40GB，NVHPC 25.5
-\texttt{nvfortran\ -acc=gpu\ -gpu=cc80}，服务器
-192.168.6.24）。}热核双指令化后（\texttt{!\$acc} 与 \texttt{!\$omp}
-互为注释，各自构建独立启用）在 A100
-上实测（\texttt{benchmarks/bench\_gpu.f90}，5
-次平均）：\texttt{sop\_apply\_3d}（48³ 网格、M=8、双精度）由 gfortran
--O2 -fopenmp（192 线程）的 749.8 ms 降至 \textbf{8.01 ms（约 93.6×
-加速）}------三维张量与 1D 矩阵收缩为带宽受限稠密运算，正是 GPU
-强项，MCTDH/SOP
-类多维动力学的``作用算符''路径可整体卸载。两个以失败换来的工程结论：其一，\textbf{派生类型组件数组}（\texttt{sop\%h1(m)\%mat}）不会被隐式数据子句拷贝到设备，直接引用触发
+\textbf{GPU 后端实测（cuFFT / cuBLAS / OpenACC；A100-SXM4-40GB，NVHPC
+25.5
+\texttt{nvfortran\ -Mpreprocess\ -acc=gpu\ -cudalib=cufft\ -cudalib=cublas}，服务器
+192.168.6.24）。}热核双指令化（\texttt{!\$acc} 与 \texttt{!\$omp}
+互为注释，各自构建独立启用）之后，三个设备后端已并入原有 API
+之后：\texttt{fft\_1d} / \texttt{fft\_2d} 把整段变换交给
+cuFFT；\texttt{sop\_apply\_3d} 把每一项分解为三个矩阵乘交给
+cuBLAS（未链接 cuBLAS 的 GPU 构建退回手写 OpenACC
+内核）；量子电路的分离算符传播子整个时间循环驻留设备（每步三个融合内核加两次
+cuFFT，不再逐步往返）。分派是显式的三级判定------编译期常量、运行时设备探测、规模阈值（\texttt{GPUFFT\_MIN\_N1D\ =\ 8192}、\texttt{GPUFFT\_MIN\_N2D\ =\ 1024}、\texttt{SOP\_GPU\_MIN\_N\ =\ 2048}）------并留有供测试强制选择路径的覆盖参数；非
+GPU
+构建下后端模块编译成返回错误状态的空壳，而不是静默地什么都不做。在一台
+GPU 无其它计算进程、主机负载约 186 / 192
+核（他人的作业）的节点上（\texttt{benchmarks/bench\_sop.f90}
+等；原始日志与节点、设备状态随每个计时记录在
+\texttt{benchmarks/metrics.json} 及
+\texttt{benchmarks/results/}）：\texttt{sop\_apply\_3d}（48³
+网格、M=8、双精度）单次调用 0.50 ms（cuBLAS，含主机---设备传输，446
+GF/s），同一构建的手写 OpenACC 内核 0.92 ms，gfortran -O2 -fopenmp 32
+线程 29.0 ms、单线程 435 ms；128³ 网格上 5.52 ms（2041 GF/s）对 32 线程
+1085 ms，快 196 倍。\textbf{更正}：本书此前在此处引用的``192 线程 749.8
+ms → 8.01 ms（93.6×）''作废------8.01 ms 是早期手写内核的读数，749.8 ms
+是``每硬件线程一个 OpenMP 线程''的 CPU
+读数，两端的测量条件都没有记录（更正表见
+\texttt{benchmarks/GPU\_RESULTS.md}
+§0）。几个以失败换来的工程结论：其一，\textbf{派生类型组件数组}（\texttt{sop\%h1(m)\%mat}）不会被隐式数据子句拷贝到设备，直接引用触发
 \texttt{CUDA\_ERROR\_ILLEGAL\_ADDRESS}，须逐项深拷入连续局部数组并以显式
 \texttt{!\$acc\ data} 包裹；其二，FFT \textbf{蝶形循环不可逐 m
-卸载}（2²² 规模每步隐式整组拷贝直接挂死），FFT 的 GPU 路径应经由
-\texttt{fft\_2d} 列级并行（后续项）。完整数字见
-\texttt{benchmarks/GPU\_RESULTS.md}。
+卸载}（2²² 规模每步隐式整组拷贝直接挂死），所以 FFT
+的设备路径是把整段变换交给库，而不是把主机算法拆开搬上设备；其三，\texttt{intent(out)}
+的状态哑元在进入时没有定义，成功路径也必须赋值------这一疏漏曾让
+\texttt{fft\_1d} 静默退回 CPU，而当时 619
+条回归断言仍然全部通过；现在由静态审计
+\texttt{scripts/audit\_stat.py}（CI
+步）和``设备路径确实执行了''的计数器断言共同守住。完整数字、测量协议与十四项静默失效的清单见
+\texttt{benchmarks/GPU\_RESULTS.md}；全部 623 条断言在 gfortran
+串行、gfortran OpenMP、nvfortran OpenMP 与两种 GPU 构建下均通过。
 
 \hypertarget{ux7b2cux4e5dux90e8ux5206-ux53d1ux5c55ux8defux7ebf}{%
 \section{第九部分　发展路线}\label{ux7b2cux4e5dux90e8ux5206-ux53d1ux5c55ux8defux7ebf}}
@@ -8914,7 +8937,7 @@ TOML 实验记录（同契约姊妹格式）\strut
 \end{minipage} & \begin{minipage}[t]{0.14\columnwidth}\raggedright
 核心算法性能基准 + 回归对比\strut
 \end{minipage} & \begin{minipage}[t]{0.14\columnwidth}\raggedright
-\texttt{benchmarks/bench\_kernels.f90}、\texttt{mod\_linear\_algebra::transpose\_blocked}\strut
+\texttt{benchmarks/bench\_kernels.f90}、\texttt{mod\_linear\_algebra::fft\_2d}（分块转置）\strut
 \end{minipage} & \begin{minipage}[t]{0.14\columnwidth}\raggedright
 ---\strut
 \end{minipage} & \begin{minipage}[t]{0.14\columnwidth}\raggedright

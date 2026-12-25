@@ -3455,7 +3455,7 @@ Python 测试位于：
 
 - [benchmarks/bench_kernels.f90](https://github.com/l1Ha/QuantumGeneralModule/blob/main/benchmarks/bench_kernels.f90)
 - [scripts/validate_benchmark.py](https://github.com/l1Ha/QuantumGeneralModule/blob/main/scripts/validate_benchmark.py)
-- `src/mod_linear_algebra.f90`（`transpose_blocked`）；基线记录 `benchmarks/baseline.json`
+- `src/mod_linear_algebra.f90`（`fft_2d` 内联的分块转置：第 2、4 步，块长 32，`collapse(2)` 块级并行）；基线记录 `benchmarks/baseline.json`
 
 ### 8.8　引用与开源规范
 
@@ -4487,7 +4487,7 @@ GitHub Actions 配置位于：
 5. 是否需要重新标定物理参数。
 
 
-**GPU（OpenACC/NVHPC）实测（A100-SXM4-40GB，NVHPC 25.5 `nvfortran -acc=gpu -gpu=cc80`，服务器 192.168.6.24）。**热核双指令化后（`!$acc` 与 `!$omp` 互为注释，各自构建独立启用）在 A100 上实测（`benchmarks/bench_gpu.f90`，5 次平均）：`sop_apply_3d`（48³ 网格、M=8、双精度）由 gfortran -O2 -fopenmp（192 线程）的 749.8 ms 降至 **8.01 ms（约 93.6× 加速）**——三维张量与 1D 矩阵收缩为带宽受限稠密运算，正是 GPU 强项，MCTDH/SOP 类多维动力学的"作用算符"路径可整体卸载。两个以失败换来的工程结论：其一，**派生类型组件数组**（`sop%h1(m)%mat`）不会被隐式数据子句拷贝到设备，直接引用触发 `CUDA_ERROR_ILLEGAL_ADDRESS`，须逐项深拷入连续局部数组并以显式 `!$acc data` 包裹；其二，FFT **蝶形循环不可逐 m 卸载**（2²² 规模每步隐式整组拷贝直接挂死），FFT 的 GPU 路径应经由 `fft_2d` 列级并行（后续项）。完整数字见 `benchmarks/GPU_RESULTS.md`。
+**GPU 后端实测（cuFFT / cuBLAS / OpenACC；A100-SXM4-40GB，NVHPC 25.5 `nvfortran -Mpreprocess -acc=gpu -cudalib=cufft -cudalib=cublas`，服务器 192.168.6.24）。**热核双指令化（`!$acc` 与 `!$omp` 互为注释，各自构建独立启用）之后，三个设备后端已并入原有 API 之后：`fft_1d` / `fft_2d` 把整段变换交给 cuFFT；`sop_apply_3d` 把每一项分解为三个矩阵乘交给 cuBLAS（未链接 cuBLAS 的 GPU 构建退回手写 OpenACC 内核）；量子电路的分离算符传播子整个时间循环驻留设备（每步三个融合内核加两次 cuFFT，不再逐步往返）。分派是显式的三级判定——编译期常量、运行时设备探测、规模阈值（`GPUFFT_MIN_N1D = 8192`、`GPUFFT_MIN_N2D = 1024`、`SOP_GPU_MIN_N = 2048`）——并留有供测试强制选择路径的覆盖参数；非 GPU 构建下后端模块编译成返回错误状态的空壳，而不是静默地什么都不做。在一台 GPU 无其它计算进程、主机负载约 186 / 192 核（他人的作业）的节点上（`benchmarks/bench_sop.f90` 等；原始日志与节点、设备状态随每个计时记录在 `benchmarks/metrics.json` 及 `benchmarks/results/`）：`sop_apply_3d`（48³ 网格、M=8、双精度）单次调用 0.50 ms（cuBLAS，含主机—设备传输，446 GF/s），同一构建的手写 OpenACC 内核 0.92 ms，gfortran -O2 -fopenmp 32 线程 29.0 ms、单线程 435 ms；128³ 网格上 5.52 ms（2041 GF/s）对 32 线程 1085 ms，快 196 倍。**更正**：本书此前在此处引用的"192 线程 749.8 ms → 8.01 ms（93.6×）"作废——8.01 ms 是早期手写内核的读数，749.8 ms 是"每硬件线程一个 OpenMP 线程"的 CPU 读数，两端的测量条件都没有记录（更正表见 `benchmarks/GPU_RESULTS.md` §0）。几个以失败换来的工程结论：其一，**派生类型组件数组**（`sop%h1(m)%mat`）不会被隐式数据子句拷贝到设备，直接引用触发 `CUDA_ERROR_ILLEGAL_ADDRESS`，须逐项深拷入连续局部数组并以显式 `!$acc data` 包裹；其二，FFT **蝶形循环不可逐 m 卸载**（2²² 规模每步隐式整组拷贝直接挂死），所以 FFT 的设备路径是把整段变换交给库，而不是把主机算法拆开搬上设备；其三，`intent(out)` 的状态哑元在进入时没有定义，成功路径也必须赋值——这一疏漏曾让 `fft_1d` 静默退回 CPU，而当时 619 条回归断言仍然全部通过；现在由静态审计 `scripts/audit_stat.py`（CI 步）和"设备路径确实执行了"的计数器断言共同守住。完整数字、测量协议与十四项静默失效的清单见 `benchmarks/GPU_RESULTS.md`；全部 623 条断言在 gfortran 串行、gfortran OpenMP、nvfortran OpenMP 与两种 GPU 构建下均通过。
 
 # 第九部分　发展路线
 
@@ -4574,7 +4574,7 @@ GitHub Actions 配置位于：
 | 4.8 | Cholesky / QR / SVD 分解三件套 | `mod_linear_algebra::cholesky_decompose`、`qr_decompose`、`least_squares_qr`、`svd_decompose`、`svd_pseudoinverse` | `linalg` 同名（NumPy/LAPACK 参照） | `test_linalg_decomp` | 图 4.5（36） |
 | 8.6 | JSON 实验记录（规范化契约） | `mod_json::json_writer_t` 及 add/begin 系列 | `json_io.JsonWriter`、`json_io.format_number` | `test_json_io` | 图 8.1（34） |
 | 8.6 | TOML 实验记录（同契约姊妹格式） | `mod_toml::toml_writer_t` 及 add/begin 系列 | `toml_io.TomlWriter` | `test_toml_io` | 图 8.1b（39） |
-| 8.7 | 核心算法性能基准 + 回归对比 | `benchmarks/bench_kernels.f90`、`mod_linear_algebra::transpose_blocked` | — | `scripts/validate_benchmark.py`（CI 步） | 图 8.2（35） |
+| 8.7 | 核心算法性能基准 + 回归对比 | `benchmarks/bench_kernels.f90`、`mod_linear_algebra::fft_2d`（分块转置） | — | `scripts/validate_benchmark.py`（CI 步） | 图 8.2（35） |
 | 6.2 | 高阶分裂（Yoshida4/Suzuki4）+ 自适应步长 | `mod_wavepacket_propagator::propagate_yoshida4_1d`、`propagate_suzuki4_1d`、`adaptive_split_propagate_1d` | `propagation`（同名 + `adaptive_split_propagate`） | `test_suzuki4`、`test_adaptive_step` | 图 6.4（37）、6.5（38） |
 | 7.2 | 并行散射能量扫描（OpenMP 数据并行） | `mod_ti_scattering::phase_shift_energy_scan`、`sigma_energy_scan` | `scattering` 同名（串行镜像） | `test_parallel_scattering` | 图 8.3（40） |
 | 14.1 | 厚重启 Lanczos 极端本征值 | `mod_krylov_propagator::lanczos_extreme_eigenvalues` | `krylov.lanczos_extreme_eigenvalues` | `test_sparse_eig` | 图 14.2（41） |

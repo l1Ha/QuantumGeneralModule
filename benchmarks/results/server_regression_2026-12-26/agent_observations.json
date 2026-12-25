@@ -1,0 +1,28 @@
+{
+  "kind": "transcribed_agent_observation",
+  "recorded": "2026-12-26, by the agent from its own session record. No machine-written log exists for the readings in 'openmp_oversubscription' and 'gpu_regression_under_contention'; they are quoted in the manuscript and in benchmarks/GPU_RESULTS.md as agent observations, not as logged measurements.",
+  "openmp_oversubscription": {
+    "what": "first attempt to run the server regression suites, before tests/run_all_tests.sh derived the default thread count from the core count",
+    "omp_num_threads_per_test": 192,
+    "concurrent_suites": 16,
+    "node_load1_at_the_time": 375,
+    "affected_suites": "one suite that needs about 0.8 s of serial time had not finished when the run was stopped",
+    "serial_time_of_affected_suite_s": 0.8,
+    "elapsed_before_stop_min": 22,
+    "cpu_seconds_consumed_by_affected_suite": 84087,
+    "involuntary_context_switches_of_affected_suite": 39600000,
+    "action": "run stopped (process group killed); runner default changed to OMP_NUM_THREADS = cores / concurrent suites (minimum 2) and printed"
+  },
+  "gpu_regression_under_contention": {
+    "what": "GPU + cuBLAS regression before the status fix (619 assertions), all passed",
+    "assertions_passed": 619,
+    "gpu_state": "another job resident on the GPU; about 90% utilization in the agent's nvidia-smi checks during the run",
+    "corroborating_state_files": "benchmarks/results/session_2026-12-26_first_attempt/*.state, written while the same other job was resident: other_compute_processes=1 at the start of that session; instantaneous utilization readings 4-87%"
+  },
+  "final_server_regression": {
+    "what": "nvfortran -mp, GPU + cuBLAS, GPU fallback (623 assertions each), run sequentially after the logged benchmark session",
+    "status_file": "GM_reg_status.txt (copied from the server; written by the regression driver)",
+    "elapsed_s": 106,
+    "gpu_state": "no other compute process; node load about 185 on 192 cores"
+  }
+}

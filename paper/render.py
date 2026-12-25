@@ -545,7 +545,25 @@ def resolve_m(d: Data, expr: str) -> str:
     n128, n16 = d.sop_by_n.get(128, {}), d.sop_by_n.get(16, {})
     acc = {r["variant"]: r["us_per_call"] for r in d.access}
     c128 = d.cublas.get(128, {})
+    # 会话 B 的金丝雀范围与"仅利用率读数超标"的基准 (provenance.node_state), 以及交互式会话的
+    # 被否决变体读数 (additional_sessions): 稿件里这些数字同样只从 metrics.json 渲染
+    nstate = d.m.get("provenance", {}).get("node_state", {})
+    canary = nstate.get("canary_12p8GiB_ms_range", {})
+    gpu_can = {k: v for k, v in canary.items() if "cpu" not in k}
+    flagged = nstate.get("gpu_flagged_by_utilization_only", [])
+    sess_a = d.m.get("additional_sessions", {}).get(INTERACTIVE, {})
+    a128 = next((r for r in sess_a.get("sop_apply_3d", {}).get("rows", []) if r.get("n1") == 128), {})
     derived = {
+        "xcanary_gpu_min": lambda: min(v[0] for v in gpu_can.values()),
+        "xcanary_gpu_max": lambda: max(v[1] for v in gpu_can.values()),
+        "xcanary_flag_min": lambda: min(canary[b][0] for b in flagged),
+        "xcanary_flag_max": lambda: max(canary[b][1] for b in flagged),
+        "xflag_utils": lambda: " and ".join(
+            f"{nstate['gpu_state_before_each_benchmark'][b]['gpu_utilization_percent']:.0f}%" for b in flagged),
+        "xreg_elapsed_s": lambda: float(d.m["provenance"]["regression_status"]["ELAPSED_S"]),
+        "xa_dotform_ms": lambda: sess_a["regression_variants_sop_ms"]["host_nvfortran_dot_product_form_128cubed_ms"],
+        "xa_dotform_ratio": lambda: sess_a["regression_variants_sop_ms"]["host_nvfortran_dot_product_form_128cubed_ms"]
+        / a128["host_serial_nvfortran_ms"],
         "x128_gfs": lambda: n128["device_cublas_gflops"] / 1000.0,                 # GF/s -> TF/s
         "x128_pct": lambda: n128["device_cublas_gflops"] / 9700.0 * 100.0,         # share of A100 FP64 peak (9.7 TF/s)
         "x128_ompscale": lambda: n128["host_gfortran_1thread_ms"] / n128["host_gfortran_openmp32_ms"],

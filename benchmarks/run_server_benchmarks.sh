@@ -88,13 +88,33 @@ wait_window() {
     log "WARNING: no quiet window within ${MAXWAIT}s; recording contended measurements"
     return 1
 }
-# 每个基准开跑前记录 GPU/负载状态 (不再逐项等待, 避免同一会话内状态混杂)
+# 一次采样存入全局变量: 决策与记录用同一读数 (旧实现先 gpu_idle 再 gpu_state, 两次
+# nvidia-smi 调用读数不同, .state 里记下的并不是据以判定的那一次)
+GPU_U=""; GPU_APPS=""
+gpu_read() {
+    GPU_U=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1)
+    GPU_APPS=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | grep -c .)
+}
+gpu_readout() { echo "gpu_utilization_percent=${GPU_U:-?} other_compute_processes=${GPU_APPS:-?} load1=$(load1)"; }
+gpu_quiet() { [ "${GPU_U:-100}" -le 10 ] && [ "${GPU_APPS:-1}" -eq 0 ]; }
+# 每个基准开跑前记录 GPU/负载状态 (不再逐项等待, 避免同一会话内状态混杂)。
+# nvidia-smi 的利用率是上一采样周期的均值: 前一个基准刚退出时读数会滞后非零, 而"是否有
+# 其它计算进程"是即时的。有其它进程 -> CONTENDED; 仅利用率读数 > 10% -> 隔 2 s 重读 (最多
+# 3 次), 以末次读数定标签, 全部读数写进 .state。计时期间是否真受干扰由基准内的金丝雀判断
+# (gm_bench_20261226b 的 fft_gpu / sop_gpu_fallback 即属滞后读数: 旧实现标为 CONTENDED,
+#  但无其它进程, 金丝雀与其余基准无异)。
 ensure_idle() {
-    if gpu_idle; then
-        echo "gpu_state_before: $(gpu_state) (idle)" > "$OUT/$1.state"; return 0
+    local name="$1" readings n
+    gpu_read; readings="$(gpu_readout)"; n=0
+    while ! gpu_quiet && [ "${GPU_APPS:-1}" -eq 0 ] && [ $n -lt 2 ]; do
+        n=$((n + 1)); sleep 2
+        gpu_read; readings="$readings | $(gpu_readout)"
+    done
+    if gpu_quiet; then
+        echo "gpu_state_before: $(gpu_readout) (idle; readings: $readings)" > "$OUT/$name.state"; return 0
     fi
-    echo "gpu_state_before: $(gpu_state) (CONTENDED — timings may be pessimistic)" > "$OUT/$1.state"
-    log "WARNING: GPU is not idle for $1; recording contended measurement"
+    echo "gpu_state_before: $(gpu_readout) (CONTENDED — timings may be pessimistic; readings: $readings)" > "$OUT/$name.state"
+    log "WARNING: GPU is not idle for $name; recording contended measurement"
     return 1
 }
 

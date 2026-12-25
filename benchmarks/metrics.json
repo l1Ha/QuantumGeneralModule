@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "title": "GeneralModule GPU / performance benchmark metrics",
-  "generated_at_utc": "2026-12-25T17:21:21Z",
+  "generated_at_utc": "2026-12-25T17:57:07Z",
   "generator": "benchmarks/build_metrics.py (assembles raw benchmark logs; no measurement logic)",
   "units": {
     "time": "millisecond unless the key says otherwise",
@@ -52,7 +52,8 @@
       "gpu_idle_at_start": true,
       "cpu_quiet_at_start": false,
       "idle_window": false,
-      "gpu_contended_benchmarks": [
+      "gpu_contended_benchmarks": [],
+      "gpu_flagged_by_utilization_only": [
         "fft_gpu",
         "sop_gpu_fallback"
       ],
@@ -67,9 +68,117 @@
       "gpu_utilization_percent_at_start": "0",
       "other_gpu_processes_at_start": "0",
       "load1_at_start": "186.09",
-      "load1_before_cpu_benchmarks": "184.75"
+      "load1_before_cpu_benchmarks": "184.75",
+      "gpu_state_before_each_benchmark": {
+        "acc_access": {
+          "script_label": "idle",
+          "gpu_utilization_percent": 0.0,
+          "other_compute_processes": 0,
+          "load1": "186.13"
+        },
+        "bench_gpu": {
+          "script_label": "idle",
+          "gpu_utilization_percent": 14.0,
+          "other_compute_processes": 0,
+          "load1": "186.13"
+        },
+        "cublas_kernels": {
+          "script_label": "idle",
+          "gpu_utilization_percent": 7.0,
+          "other_compute_processes": 0,
+          "load1": "185.70"
+        },
+        "fft_gpu": {
+          "script_label": "CONTENDED",
+          "gpu_utilization_percent": 13.0,
+          "other_compute_processes": 0,
+          "load1": "187.34"
+        },
+        "qhw_gpu": {
+          "script_label": "idle",
+          "gpu_utilization_percent": 0.0,
+          "other_compute_processes": 0,
+          "load1": "186.76"
+        },
+        "sop_gpu_cublas": {
+          "script_label": "idle",
+          "gpu_utilization_percent": 0.0,
+          "other_compute_processes": 0,
+          "load1": "186.09"
+        },
+        "sop_gpu_fallback": {
+          "script_label": "CONTENDED",
+          "gpu_utilization_percent": 15.0,
+          "other_compute_processes": 0,
+          "load1": "186.13"
+        }
+      },
+      "canary_12p8GiB_ms_range": {
+        "bench_gpu": [
+          21.663,
+          21.856
+        ],
+        "fft_cpu_gfortran_omp1": [
+          827.0,
+          946.0
+        ],
+        "fft_cpu_gfortran_omp32": [
+          46.0,
+          128.0
+        ],
+        "fft_cpu_nvfortran_omp32": [
+          59.109,
+          157.237
+        ],
+        "fft_gpu": [
+          21.719,
+          22.997
+        ],
+        "qhw_cpu_gfortran_omp1": [
+          857.0,
+          942.0
+        ],
+        "qhw_cpu_gfortran_omp32": [
+          35.0,
+          122.0
+        ],
+        "qhw_cpu_nvfortran_omp32": [
+          50.563,
+          143.301
+        ],
+        "qhw_gpu": [
+          21.563,
+          21.93
+        ],
+        "sop_cpu_gfortran_omp1": [
+          876.0,
+          972.0
+        ],
+        "sop_cpu_gfortran_omp32": [
+          36.0,
+          111.0
+        ],
+        "sop_cpu_nvfortran_omp32": [
+          50.18,
+          134.855
+        ],
+        "sop_gpu_cublas": [
+          21.727,
+          22.092
+        ],
+        "sop_gpu_fallback": [
+          21.656,
+          21.938
+        ]
+      }
     },
-    "timing_protocol": "wall-clock per call; result observers (checksums, round-trip errors) defeat dead-code elimination; each benchmark prints a device-resident 12.8 GiB stream canary before each timed section to reveal contention from other processes sharing the GPU",
+    "timing_protocol": "wall-clock per call; result observers (checksums, round-trip errors) defeat dead-code elimination; bench_sop, bench_fft_scale, bench_qhw and bench_gpu print a device-resident 12.8 GiB stream canary before each timed section to reveal contention from other processes sharing the GPU (ranges in provenance.node_state.canary_12p8GiB_ms_range); bench_cublas_kernels and bench_acc_access have no canary and rely on repeated calls (min of 6, mean of 20) compared against a host reference",
+    "regression_status": {
+      "NV_CPU_RC": "0",
+      "GPU_CUBLAS_RC": "0",
+      "GPU_FALLBACK_RC": "0",
+      "ELAPSED_S": "106"
+    },
     "raw_results_dir": "benchmarks/results/gm_bench_20261226b",
     "raw_file_sha256": {
       "acc_access.log": "034abb00e61dddb9b61580f8adef5e1677f38bca4a95ce6d1b780b081a266606",

@@ -148,12 +148,59 @@
               "items": {
                 "type": "string"
               },
-              "description": "benchmarks that started while another compute process was resident or GPU utilization exceeded 10%."
+              "description": "benchmarks that started while another compute process was resident on the GPU."
+            },
+            "gpu_flagged_by_utilization_only": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "benchmarks whose .state file carries the script's CONTENDED label only because a single nvidia-smi utilization reading before the benchmark exceeded 10% while no other compute process was resident (the reading is an average over the previous sample period and trails the preceding process). Whether the timed sections were disturbed is judged from canary_12p8GiB_ms_range."
             },
             "gpu_idle_benchmarks": {
               "type": "array",
               "items": {
                 "type": "string"
+              },
+              "description": "benchmarks whose .state file carries the script's idle label."
+            },
+            "gpu_state_before_each_benchmark": {
+              "type": "object",
+              "description": "per benchmark: the reading in its .state file (first triple of the line), keyed by benchmark name.",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "script_label": {
+                    "type": "string"
+                  },
+                  "gpu_utilization_percent": {
+                    "type": [
+                      "number",
+                      "string"
+                    ]
+                  },
+                  "other_compute_processes": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
+                  "load1": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "canary_12p8GiB_ms_range": {
+              "type": "object",
+              "description": "per log: [min, max] of the 12.8 GiB stream canary printed before each timed section (ms), keyed by log file stem. A range close to the other GPU benchmarks of the session indicates no interference inside the timed sections.",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
               }
             }
           },
@@ -163,6 +210,13 @@
         },
         "timing_protocol": {
           "type": "string"
+        },
+        "regression_status": {
+          "type": "object",
+          "description": "KEY=VALUE lines of the regression driver's status file (return codes of the three server suites and ELAPSED_S), verbatim.",
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "raw_results_dir": {
           "type": "string",
