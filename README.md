@@ -49,6 +49,8 @@ GeneralModule/
 ├── fpm.toml                       # Fortran Package Manager 配置文件
 ├── CMakeLists.txt                 # CMake 跨平台构建系统
 ├── README.md                      # 本文档
+├── LICENSE                        # 📄 代码许可证 (MIT)
+├── LICENSE-DATA.md                # 📊 基准数据许可证 (CC-BY-4.0)
 ├── .gitignore                     # Git 忽略规则
 ├── src/                           # 核心 Fortran 源代码 (64 个模块 + 1 聚合入口)
 │   ├── mod_constants.f90          # 1. 物理常数与各单位 a.u. 双向转换
@@ -1896,3 +1898,12 @@ plot_magnetic_feshbach_resonance(b_grid, a_s, save_path="feshbach_resonance_fit.
 > *"请使用 `general_module` 编写一个 Fortran 程序，调用 `dvr_sinc_init` 和 `fgh_solve_bound_states` 求解一维双阱势 $V(x) = x^4 - 2x^2$ 的前 4 个本征态与能级劈裂，并用 `to_au` 统一输入物理单位。"*
 
 AI 将直接利用自包含的类型定义和确定的函数签名生成无错代码，无需额外的繁琐胶水代码或外部环境配置。
+
+---
+
+## 📄 许可证 (License)
+
+- **代码**：MIT 许可证，见根目录 [`LICENSE`](LICENSE)——库源码（`src/`）、Python 包（`python/`）、测试、算例、基准程序、构建与辅助脚本，以及随代码的说明文档。
+- **基准数据**：CC-BY-4.0，见 [`LICENSE-DATA.md`](LICENSE-DATA.md)——`benchmarks/results/`（原始基准与回归日志、节点与 GPU 状态文件）、`benchmarks/metrics.json`、`benchmarks/results.csv`。
+- **稿件**：`paper/` 下的稿件文本与图按投给 *AIResearch* 的许可（CC-BY-NC-4.0）单独授权。
+- **教材**：`docs/` 下的《量子动力学数值计算》教材（Markdown / TeX / PDF / DOCX 及其插图）不在上述许可证范围内。

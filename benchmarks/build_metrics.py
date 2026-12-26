@@ -340,6 +340,7 @@ def main() -> int:
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generator": "benchmarks/build_metrics.py (assembles raw benchmark logs; no measurement logic)",
         "units": {"time": "millisecond unless the key says otherwise", "gflops": "1e9 floating-point operations per second"},
+        "license": {"this_file_and_raw_logs": "CC-BY-4.0 (LICENSE-DATA.md)", "code": "MIT (LICENSE)"},
         "provenance": {
             "code_repository": args.repo,
             "code_commit": args.commit or None,

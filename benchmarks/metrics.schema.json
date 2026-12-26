@@ -37,6 +37,18 @@
         }
       }
     },
+    "license": {
+      "type": "object",
+      "description": "Licences of the repository this file belongs to: the metrics file and the raw logs are CC-BY-4.0, the code is MIT.",
+      "properties": {
+        "this_file_and_raw_logs": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      }
+    },
     "provenance": {
       "type": "object",
       "required": [

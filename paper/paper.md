@@ -321,7 +321,7 @@ An earlier version of this project's benchmark note reported (i) a "100.6× spee
 
 ## 10 Data and code availability
 
-- Code: `https://github.com/l1Ha/QuantumGeneralModule` (this manuscript's sources, `paper/render.py` and the figure scripts are in `paper/`; benchmarks in `benchmarks/`).
+- Code: `https://github.com/l1Ha/QuantumGeneralModule` (this manuscript's sources, `paper/render.py` and the figure scripts are in `paper/`; benchmarks in `benchmarks/`). The code is released under the MIT licence and the benchmark data named below under CC-BY-4.0 (`LICENSE` and `LICENSE-DATA.md` in the repository).
 - Machine-readable metrics: `https://raw.githubusercontent.com/l1Ha/QuantumGeneralModule/main/benchmarks/metrics.json`; flat table `https://raw.githubusercontent.com/l1Ha/QuantumGeneralModule/main/benchmarks/results.csv`; JSON Schema `https://raw.githubusercontent.com/l1Ha/QuantumGeneralModule/main/benchmarks/metrics.schema.json`.
 - Raw benchmark and regression logs: `benchmarks/results/` in the same repository, with SHA-256 fingerprints listed in the metrics file.
 
