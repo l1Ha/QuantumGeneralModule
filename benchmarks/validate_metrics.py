@@ -56,6 +56,25 @@ def main(argv: list[str]) -> int:
         print(f"[raw logs] {b}", file=sys.stderr)
     print(f"[raw logs] {'FAILED' if bad else 'passed'} ({len(sha)} files checked against their fingerprints)")
 
+    # 线程扩展会话的原始日志 (独立目录) 同样逐文件核对指纹
+    cs = metrics.get("cpu_thread_scaling") or {}
+    if cs:
+        cs_dir = ROOT / str(cs.get("raw_results_dir", ""))
+        bad = []
+        for name, digest in sorted((cs.get("raw_file_sha256") or {}).items()):
+            p = cs_dir / name
+            if not p.is_file():
+                bad.append(f"{name}: missing")
+            elif hashlib.sha256(p.read_bytes()).hexdigest() != digest:
+                bad.append(f"{name}: SHA-256 mismatch")
+        for b in bad[:20]:
+            print(f"[cpu_thread_scaling raw logs] {b}", file=sys.stderr)
+        if bad:
+            ok = False
+        n_runs = len(cs.get("thread_scaling", [])) + len(cs.get("placement", []))
+        print(f"[cpu_thread_scaling] {'FAILED' if bad else 'passed'} "
+              f"({len(cs.get('raw_file_sha256') or {})} files, {n_runs} runs, {len(cs.get('bind_probes', []))} affinity probes)")
+
     ns = prov.get("node_state", {})
     before = ns.get("gpu_state_before_each_benchmark", {})
     groups = {g: set(ns.get(g, [])) for g in

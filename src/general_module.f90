@@ -63,6 +63,7 @@ module general_module
     use mod_coulomb_threebody
     use mod_qct_dynamics
     use mod_sop_hamiltonian
+    use mod_grid_hamiltonian_3d
     use mod_tensor_train
     use mod_sparse_grid
     use mod_watson_rotor
@@ -388,6 +389,12 @@ module general_module
     ! 和积哈密顿量与矩阵自由作用 (Sum-of-Products - SOP, 第18.1节)
     public :: sop_term_1d_t, sop_hamiltonian_3d_t
     public :: init_sop_hamiltonian_3d, destroy_sop_hamiltonian_3d, sop_apply_3d, SOP_GPU_MIN_N
+
+    ! 三维网格哈密顿量 (直和 + 对角势 + 和积项) 的作用与设备驻留 Krylov 传播 (第18.2节)
+    public :: grid_hamiltonian_3d_t
+    public :: init_grid_hamiltonian_3d, destroy_grid_hamiltonian_3d, grid_h_apply_3d
+    public :: grid_h_krylov_step_3d, grid_h_krylov_propagate_3d, GRID3D_GPU_MIN_N
+    public :: GRID3D_OK, GRID3D_ERR_NOT_INIT, GRID3D_ERR_KRYLOV, GRID3D_ERR_DIAG, GRID3D_ERR_BLAS
 
     ! 张量列车与矩阵乘积态 (Tensor Train - TT / MPS, 第18.3节)
     public :: tt_tensor_3d_t

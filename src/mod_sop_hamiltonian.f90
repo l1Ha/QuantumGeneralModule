@@ -17,6 +17,8 @@ module mod_sop_hamiltonian
     public :: destroy_sop_hamiltonian_3d
     public :: sop_apply_3d
     public :: SOP_GPU_MIN_N
+    !> 设备驻留核心与其上下文 (供 Krylov 等反复作用的循环使用, 见 mod_grid_hamiltonian_3d)
+    public :: sop_apply_host, sop_apply_dev_core, sop_apply_dev_enter, sop_apply_dev_exit
 
     !> \brief 卸载到设备所需的最小网格点数 (n1*n2*n3)。一次调用的固定开销约 0.17-0.24 ms
     !!        (21 次 GEMM 启动加 5 次传输), 点数再小时主机串行更快: A100 + EPYC 9654
@@ -215,15 +217,32 @@ contains
     !>          整个调用一个设备驻留数据区域: in_vec 与打包后的全部因子各上传一次,
     !>          out_vec 回写一次 (调用方若已把 in_vec/out_vec 放进外层数据区域,
     !>          这些传输自动省去)。调用方把反复作用包在数据区域里即无传输开销。
+!>          分三段: sop_apply_dev_prepare (主机侧: 工作区与因子打包, 不触碰设备)、
+    !!          sop_apply_dev_core (设备驻留核心, 调用期间无传输) 与外层数据区域。
+    !!          反复作用的循环 (如 Krylov 传播) 用 sop_apply_dev_enter / _exit 把因子留在
+    !!          设备上, 循环内只调用核心。
     subroutine sop_apply_dev(sop, n1, n2, n3, in_vec, out_vec)
         type(sop_hamiltonian_3d_t), intent(in) :: sop
         integer, intent(in) :: n1, n2, n3
         real(dp), intent(in) :: in_vec(n1, n2, n3)
         real(dp), intent(out) :: out_vec(n1, n2, n3)
-        real(dp), target :: c, one, zero, bet
-        real(dp) :: acc, acc2, acc3, acc4
-        logical :: failed, first
-        integer :: m, i1, i2, i3, k, st
+        logical :: ok
+
+        call sop_apply_dev_prepare(sop, n1, n2, n3)
+        ! out_vec 不清零也不上传: 第一个有效项直接写入 (beta=0 / 赋值), 之后累加;
+        ! 128^3 上主机清零 16 MiB 加上传要 2 ms, 与全部 GEMM 同量级
+        !$acc data copyin(in_vec, dev_fh1t, dev_fh2, dev_fh3) copyout(out_vec) create(dev_tmp1, dev_tmp2)
+        call sop_apply_dev_core(sop, n1, n2, n3, in_vec, out_vec, .false., ok)
+        !$acc end data
+        ! cuBLAS 失败 (句柄/参数/执行): 退出数据区域后在主机上重算, 结果不致半成品
+        if (.not. ok) call sop_apply_host(sop, n1, n2, n3, in_vec, out_vec)
+    end subroutine sop_apply_dev
+
+    !> \brief 设备路径第一步 (主机侧): 确保工作区并打包因子, 不触碰设备
+    subroutine sop_apply_dev_prepare(sop, n1, n2, n3)
+        type(sop_hamiltonian_3d_t), intent(in) :: sop
+        integer, intent(in) :: n1, n2, n3
+        integer :: m
 
         ! 工作区: 形状不同才重新分配 (模块级 save 数组, 不经哑元重分配)
         if (.not. allocated(dev_tmp1) .or. any(shape(dev_tmp1) /= [n1, n2, n3])) then
@@ -247,13 +266,49 @@ contains
             dev_fh2(:, :, m) = sop%h2(m)%mat
             dev_fh3(:, :, m) = sop%h3(m)%mat
         end do
+    end subroutine sop_apply_dev_prepare
+
+    !> \brief 进入设备驻留上下文: 打包并上传因子与工作区, 之后可反复调用 sop_apply_dev_core
+    !!          而不再传输因子。必须与 sop_apply_dev_exit 成对调用 (可嵌套)。
+    !!          **约束**: 上下文内不要调用会改变本模块工作区形状的其它设备路径
+    !!          (其它规模或其它和积项数的 sop_apply_3d / 上下文)。
+    subroutine sop_apply_dev_enter(sop, n1, n2, n3)
+        type(sop_hamiltonian_3d_t), intent(in) :: sop
+        integer, intent(in) :: n1, n2, n3
+
+        call sop_apply_dev_prepare(sop, n1, n2, n3)
+        !$acc enter data copyin(dev_fh1t, dev_fh2, dev_fh3) create(dev_tmp1, dev_tmp2)
+    end subroutine sop_apply_dev_enter
+
+    !> \brief 退出设备驻留上下文 (释放因子与工作区的设备副本)
+    subroutine sop_apply_dev_exit()
+        !$acc exit data delete(dev_tmp1, dev_tmp2, dev_fh1t, dev_fh2, dev_fh3)
+    end subroutine sop_apply_dev_exit
+
+    !> \brief 设备驻留核心: 全部和积项的作用, 调用期间无主机-设备传输
+    !> \details 调用方负责数据区域: in_vec / out_vec 须在设备上, 本模块的设备工作区
+    !!          (dev_tmp1, dev_tmp2, dev_fh1t..3) 须由同一调用方用 sop_apply_dev_enter
+    !!          进入 (或由 sop_apply_dev 的数据区域覆盖)。
+    !!          accumulate = .true.: out = out + H x (缩并 3 以 beta=1 累加进 out);
+    !!          .false.: out = H x (第一个有效项以 beta=0 写入)。
+    !!          ok = .false. 表示 cuBLAS 失败, out 的内容不可用 (由调用方在主机上重算)。
+    subroutine sop_apply_dev_core(sop, n1, n2, n3, in_vec, out_vec, accumulate, ok)
+        type(sop_hamiltonian_3d_t), intent(in) :: sop
+        integer, intent(in) :: n1, n2, n3
+        real(dp), intent(in) :: in_vec(n1, n2, n3)
+        real(dp), intent(inout) :: out_vec(n1, n2, n3)
+        logical, intent(in) :: accumulate
+        logical, intent(out) :: ok
+        real(dp), target :: c, one, zero, bet
+        real(dp) :: acc, acc2, acc3, acc4
+        logical :: failed, first
+        integer :: m, i1, i2, i3, k, st
+
         one = 1.0_dp
         zero = 0.0_dp
         failed = .false.
-        first = .true.
-        ! out_vec 不清零也不上传: 第一个有效项直接写入 (beta=0 / 赋值), 之后累加;
-        ! 128^3 上主机清零 16 MiB 加上传要 2 ms, 与全部 GEMM 同量级
-        !$acc data copyin(in_vec, dev_fh1t, dev_fh2, dev_fh3) copyout(out_vec) create(dev_tmp1, dev_tmp2)
+        first = .not. accumulate
+        !$acc data present(dev_tmp1, dev_tmp2, dev_fh1t, dev_fh2, dev_fh3)
         do m = 1, sop%n_terms
             c = sop%coeffs(m)
             if (abs(c) < 1.0e-30_dp) cycle
@@ -346,10 +401,19 @@ contains
             first = .false.
             if (failed) exit
         end do
+        if (first) then
+            ! 没有有效项 (系数全为零) 且不累加: out = 0, 在设备上清零 (不经主机)
+            !$acc parallel loop collapse(3)
+            do i3 = 1, n3
+                do i2 = 1, n2
+                    do i1 = 1, n1
+                        out_vec(i1, i2, i3) = 0.0_dp
+                    end do
+                end do
+            end do
+        end if
         !$acc end data
-        if (first) out_vec = 0.0_dp       ! 没有有效项 (系数全为零)
-        ! cuBLAS 失败 (句柄/参数/执行): 退出数据区域后在主机上重算, 结果不致半成品
-        if (failed) call sop_apply_host(sop, n1, n2, n3, in_vec, out_vec)
-    end subroutine sop_apply_dev
+        ok = .not. failed
+    end subroutine sop_apply_dev_core
 
 end module mod_sop_hamiltonian

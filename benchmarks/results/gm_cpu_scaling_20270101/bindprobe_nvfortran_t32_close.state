@@ -1,0 +1,1 @@
+cpu_state_before:  17:07:26 up 107 days,  6:36,  3 users,  load average: 33.62, 120.18, 117.01 | nvfortran -mp probe (added after the session; BM_n had no probe then)

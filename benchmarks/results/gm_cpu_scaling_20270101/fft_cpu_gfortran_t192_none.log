@@ -1,0 +1,38 @@
+[bench] gpu_fft_available= F  gpu_fft_ready= F  thresholds n1d>=  8192  n2d>=  1024
+[canary] 12.8 GiB stream:     52.000 ms
+---- fft_1d: ms per call (roundtrip pair / 2) ----
+[canary] 12.8 GiB stream:     53.000 ms
+  n=     1024  reps= 200  t=     0.03500 ms  roundtrip= 7.49E-14  canary   53.000
+[canary] 12.8 GiB stream:     39.000 ms
+  n=     4096  reps= 200  t=     0.16500 ms  roundtrip= 1.65E-13  canary   39.000
+[canary] 12.8 GiB stream:     26.000 ms
+  n=     8192  reps= 200  t=     0.38000 ms  roundtrip= 1.53E-13  canary   26.000
+[canary] 12.8 GiB stream:     27.000 ms
+  n=    16384  reps= 200  t=     0.89750 ms  roundtrip= 1.83E-13  canary   27.000
+[canary] 12.8 GiB stream:     30.000 ms
+  n=    32768  reps= 200  t=     2.04750 ms  roundtrip= 2.46E-13  canary   30.000
+[canary] 12.8 GiB stream:     22.000 ms
+  n=    65536  reps= 200  t=     4.85250 ms  roundtrip= 5.98E-13  canary   22.000
+[canary] 12.8 GiB stream:     22.000 ms
+  n=   262144  reps=  64  t=    29.38281 ms  roundtrip= 4.49E-13  canary   22.000
+[canary] 12.8 GiB stream:     24.000 ms
+  n=  1048576  reps=  16  t=   159.56250 ms  roundtrip= 1.97E-13  canary   24.000
+[canary] 12.8 GiB stream:    110.000 ms
+  n=  4194304  reps=   4  t=   880.25000 ms  roundtrip= 1.06E-13  canary  110.000
+---- fft_2d: ms per call (roundtrip pair / 2) ----
+[canary] 12.8 GiB stream:     20.000 ms
+  m=   32  reps=100  t=     0.09000 ms  roundtrip= 3.12E-14  canary   20.000
+[canary] 12.8 GiB stream:     15.000 ms
+  m=   64  reps=100  t=     0.11000 ms  roundtrip= 2.91E-14  canary   15.000
+[canary] 12.8 GiB stream:     15.000 ms
+  m=  128  reps=100  t=     0.20500 ms  roundtrip= 2.42E-14  canary   15.000
+[canary] 12.8 GiB stream:     14.000 ms
+  m=  256  reps=100  t=     0.35000 ms  roundtrip= 2.14E-14  canary   14.000
+[canary] 12.8 GiB stream:     15.000 ms
+  m=  512  reps= 64  t=     0.91406 ms  roundtrip= 3.09E-14  canary   15.000
+[canary] 12.8 GiB stream:     15.000 ms
+  m= 1024  reps= 16  t=     2.78125 ms  roundtrip= 1.04E-14  canary   15.000
+[canary] 12.8 GiB stream:     14.000 ms
+  m= 2048  reps=  4  t=    15.37500 ms  roundtrip= 3.70E-15  canary   14.000
+[canary] 12.8 GiB stream:     14.000 ms
+  m= 4096  reps=  3  t=    77.16667 ms  roundtrip= 5.71E-15  canary   14.000

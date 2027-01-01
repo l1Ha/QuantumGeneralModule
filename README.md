@@ -3,8 +3,9 @@
 [![CI](https://github.com/l1Ha/QuantumGeneralModule/actions/workflows/ci.yml/badge.svg)](https://github.com/l1Ha/QuantumGeneralModule/actions/workflows/ci.yml)
 [![Fortran 2008](https://img.shields.io/badge/Fortran-2008-734f96.svg)](https://fortran-lang.org/)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Tests: 623/623 Pass](https://img.shields.io/badge/Tests-623%2F623%20Pass%20(100%25)-brightgreen.svg)](tests/)
+[![Tests: 667/667 Pass](https://img.shields.io/badge/Tests-667%2F667%20Pass%20(100%25)-brightgreen.svg)](tests/)
 [![Literature: 42 Topics](https://img.shields.io/badge/Literature-46%20Topics%20(PRL%2FPRA%2FRMP%2FScience%2FNature)-blue.svg)](LITERATURE.md)
+[![Publication: AIResearch AIR-2026-0006](https://img.shields.io/badge/Publication-AIResearch%20AIR--2026--0006-d8b365.svg)](https://github.com/l1Ha/AIResearch/tree/main/published/AIR-2026-0006)
 
 `GeneralModule` 是一个面向超快强场物理、分子光物理、前沿量子散射与表面动力学模拟的现代化通用科学计算算法库。该库遵循严格的 **Fortran 2008 规范**，具备高数值精度、零外部动态库强依赖、模块化架构与出色的 AI Agent 友好性。
 
@@ -25,16 +26,17 @@
    - 附带标准 Python 伴侣分析包 `pygenmod`，无缝衔接参数预计算、波包与散射长度可视化、Breit-Rabi 能级图、发表级绘图（含一键动力学出图流水线 `plot_rovibrational_dynamics.py`）。
    - 教科书《量子动力学数值计算》内嵌的 43 幅计算结果图（角动量选择定则热图、H3 LEPS 势能面与 IRC、Lindblad 弛豫、Mollow 三重峰、DVR 谱收敛、split-operator 波包传播、HHG 高次谐波谱、QR 收敛阶与差分步长标定、分子排列复苏、Hönl–London P/R 支强度包络与垂直带 Q 支指纹、散射长度、Wigner 时延与 Levinson 定理、Breit-Rabi、Feshbach、QCT 不透明度、Smolyak 稀疏网格、折合质量矩阵、Hermite-DVR 节点权重与四次非谐振子谱收敛、CAP 复谱的非对称 Arnoldi 收敛等）全部由 `docs/generate_figures.py` 一键真实前向模拟生成，零手工修饰。
 5. **全自动 CI/CD 持续集成**
-   - 内置 GitHub Actions 跨平台持续集成（Ubuntu / macOS），全自动化执行 63 大测试套件（623 个单元断言 100% 通过）与 36 大物理应用工程算例。
+   - 内置 GitHub Actions 跨平台持续集成（Ubuntu / macOS），全自动化执行 64 大测试套件（667 个单元断言 100% 通过）与 37 大物理应用工程算例。
 6. **服务器级高性能与多核硬件加速 (HPC & Multi-Core Ready)**
-   - 构建与测试流水线全面并行化：模块编译采用依赖自愈的并行编译器（`scripts/compile_modules.sh`，65 个模块按依赖波次并行编译），测试套件以 `xargs -P` 并行执行（`TEST_JOBS` 可调），全量回归的墙钟时间由最慢套件决定（`test_polyatomic_vib` 约 40 秒）；CI 同时回归串行与 OpenMP 两条构建路径。
-   - 核心计算密集模块（2D 分裂算符波包传播、2D FFT、DVR 动能矩阵构造、Penning 碰撞截面、RIXS 2D 强度谱、ATAS 瞬态吸收光谱、两电子库仑三体变分求积、SOP 逐维张量缩并与 TT 稠密还原、QCT 轨迹系综）内嵌标准 OpenMP 哨兵指令，支持零依赖单核运行与 `make OPENMP=1` / `cmake -DENABLE_OPENMP=ON` 服务器多核多线程加速。
+   - 构建与测试流水线全面并行化：模块编译采用依赖自愈的并行编译器（`scripts/compile_modules.sh`，66 个模块按依赖波次并行编译），测试套件以 `xargs -P` 并行执行（`TEST_JOBS` 可调），全量回归的墙钟时间由最慢套件决定（`test_polyatomic_vib` 约 40 秒）；CI 同时回归串行与 OpenMP 两条构建路径。
+   - 核心计算密集模块（2D 分裂算符波包传播、2D FFT、DVR 动能矩阵构造、Penning 碰撞截面、RIXS 2D 强度谱、ATAS 瞬态吸收光谱、两电子库仑三体变分求积、SOP 逐维张量缩并与 TT 稠密还原、网格哈密顿量 Krylov 传播、QCT 轨迹系综）内嵌标准 OpenMP 哨兵指令，支持零依赖单核运行与 `make OPENMP=1` / `cmake -DENABLE_OPENMP=ON` 服务器多核多线程加速。
+   - **线程数怎么选（实测，`benchmarks/run_cpu_scaling.sh`，2×96 核 EPYC 9654 空闲节点）**：访存受限的稠密收缩（`sop_apply_3d` 128³）在 gfortran 下 32 线程 24.5×、128 线程 53×（341 ms，实测最优）、192 线程反而退到 29.5×；nvfortran 在 96 线程附近饱和（27×）。48³ 量级的小问题在 48 线程附近最优（17.6 ms，再往上到 192 线程反而慢一倍）。线程放置（`OMP_PLACES=cores`）在 ≤32 线程时 `close`（单插槽）白得 11–15%，96 线程时无差别，而把 192 个线程全部绑死在共享节点上会慢 30–40 倍（绑定的自旋等待线程与他人的进程抢同一个 CPU）——共享节点上不要绑满，`omp_bind_probe` 打印每个线程实际允许运行的 CPU 集合，以它为准。与设备路径对比时的**公平主机基线**因此是实测最优的主机配置而不是缺省的 32 线程：128³ 的 `sop_apply_3d` 设备 5.52 ms 对 gfortran 128 线程 341 ms 为 62×，对空闲节点的 32 线程读数（744 ms）为 135×；此前文档里的 196× 对比的是他人作业把主机负载压到 ~186/192 时的 32 线程读数（1085 ms）。
    - Python 伴侣包 `pygenmod` 的 QCT 轨迹系综（`run_qct_ensemble`）支持进程级多核并发（`n_workers=-1` 自动侦测并打满服务器核心）；Fortran 侧 `mod_qct_dynamics` 的系综循环同样支持 OpenMP 多线程（10 万条 H+H2 轨迹 20 线程加速约 13 倍）。两侧均采用每轨迹独立确定性种子流设计（种子由全局轨迹索引导出），任意线程/进程数下结果逐位可复现。
 7. **可选 GPU 后端 (NVIDIA; OpenACC + cuFFT + cuBLAS)**
-   - `make GPU=1 FC=nvfortran`（或 `cmake -DENABLE_GPU=ON`）编入三条 GPU 路径：`fft_1d` / `fft_2d` 的 cuFFT 后端（`mod_gpu_fft`）、`sop_apply_3d` 的 cuBLAS 逐维缩并路径（`mod_gpu_blas`；未链接 cuBLAS 时退到手写 OpenACC 核），以及量子电路传播器的设备驻留循环（`mod_quantum_hardware`）。
-   - 调度是显式的：编译期常量（后端是否编入）+ 运行时设备探测 + 规模阈值（`GPUFFT_MIN_N1D` / `GPUFFT_MIN_N2D` / `SOP_GPU_MIN_N` / `QHW_GPU_MIN_N`）；低于阈值或无设备时走原 CPU/OpenMP 路径。`use_gpu=` 可强制任一路径，测试套件据此做设备-主机一致性断言。
+   - `make GPU=1 FC=nvfortran`（或 `cmake -DENABLE_GPU=ON`）编入四条 GPU 路径：`fft_1d` / `fft_2d` 的 cuFFT 后端（`mod_gpu_fft`）、`sop_apply_3d` 的 cuBLAS 逐维缩并路径（`mod_gpu_blas`；未链接 cuBLAS 时退到手写 OpenACC 核），量子电路传播器的设备驻留循环（`mod_quantum_hardware`），以及三维网格哈密顿量的**设备驻留 Krylov 传播**（`mod_grid_hamiltonian_3d`：整条轨迹在一个数据区域内，波函数与 Krylov 基只在首尾传输，循环内主机只接收 Lanczos 标量）。
+   - 调度是显式的：编译期常量（后端是否编入）+ 运行时设备探测 + 规模阈值（`GPUFFT_MIN_N1D` / `GPUFFT_MIN_N2D` / `SOP_GPU_MIN_N` / `QHW_GPU_MIN_N` / `GRID3D_GPU_MIN_N`）；低于阈值或无设备时走原 CPU/OpenMP 路径（网格 Krylov 传播不受阈值限制：循环把传输摊薄，有可见设备就用）。`use_gpu=` 可强制任一路径，测试套件据此做设备-主机一致性断言。
    - 非 GPU 构建（gfortran，或未加 `-acc` 的 nvfortran）中上述模块编译为显式回退壳：直呼返回非零状态码或 `error stop`，绝不静默返回未计算的数据。
-   - 测试直接断言"设备路径确实执行"（cuFFT 变换计数）而不是靠计时推断；`python3 scripts/audit_stat.py src` 静态审计全部 `intent(out)` 状态码哑元（成功路径未赋值的状态码会让调用方读到残值）。
+   - 测试直接断言"设备路径确实执行"（cuFFT 变换计数、cuBLAS GEMM 计数）而不是靠计时推断；`python3 scripts/audit_stat.py src` 静态审计全部 `intent(out)` 状态码哑元（成功路径未赋值的状态码会让调用方读到残值）。
    - 实测数据、一键复现脚本与踩坑记录见 `benchmarks/GPU_RESULTS.md`、`benchmarks/metrics.json` 与 `benchmarks/run_server_benchmarks.sh`。
 
 ---
@@ -117,8 +119,9 @@ GeneralModule/
 │   ├── mod_watson_rotor.f90            # 62. 多原子分子非对称陀螺转动哈密顿量 (Watson 刚转子极限)
 │   ├── mod_json.f90                    # 63. JSON 实验记录写入器
 │   ├── mod_toml.f90                    # 64. TOML 实验记录写入器 (与 mod_json 同构)
+│   ├── mod_grid_hamiltonian_3d.f90     # 65. 三维网格哈密顿量 (直和 + 对角势 + 和积项): 矩阵自由作用, 主机 OpenMP / 设备 cuBLAS·OpenACC, 设备驻留短迭代 Lanczos 传播
 │   └── general_module.f90          # 顶层聚合入口模块 (use general_module 一处引入全部公开接口)
-├── tests/                          # 自动化单元测试套件 (63 个套件，100% 全部通过，623/623 断言)
+├── tests/                          # 自动化单元测试套件 (64 个套件，100% 全部通过，667/667 断言)
 │   ├── test_constants.f90
 │   ├── test_special_functions.f90
 │   ├── test_dvr_grid.f90
@@ -162,6 +165,7 @@ GeneralModule/
 │   ├── test_penning_associative_ionization.f90 # 潘宁电离与缔合电离势能面、自电离宽度、低能 AI 俘获主导至高能 PI 转变与 PIES 能谱测试
 │   ├── test_fft2d.f90                  # 1D/2D FFT 往返、非方阵与 cuFFT 后端一致性测试
 │   ├── test_sop_hamiltonian.f90        # SOP 缩并对朴素参考、零系数项、设备路径对主机路径一致性测试
+│   ├── test_grid_hamiltonian_3d.f90     # 网格哈密顿量作用对稠密 Kronecker 参照、Krylov 传播对库的稠密 Lanczos、可分离本征态解析相位、设备对主机差分与 GEMM 计数
 │   ├── test_quantum_hardware.f90       # 量子电路潘宁电离: 膨胀后选择、步长收敛、资源与设备-主机一致测试
 │   ├── test_json_io.f90                # JSON 记录写入器转义与往返测试
 │   ├── test_toml_io.f90                # TOML 记录写入器转义与往返测试
@@ -182,8 +186,8 @@ GeneralModule/
 │   ├── test_coulomb_threebody.f90      # 两电子库仑三体变分求解测试
 │   ├── test_polyatomic_vib.f90         # 多原子 N 模振动变分测试
 │   ├── test_watson_rotor.f90           # Watson 非对称陀螺转动哈密顿量测试
-│   └── run_all_tests.sh            # 自动化测试运行脚本 (100% Pass, 623/623 断言, 63 测试套件)
-├── examples/                       # 典型物理应用算例 (36 大完整前沿算例)
+│   └── run_all_tests.sh            # 自动化测试运行脚本 (100% Pass, 667/667 断言, 64 测试套件)
+├── examples/                       # 典型物理应用算例 (37 大完整前沿算例)
 │   ├── ex01_fgh_diatomic_bound_states.f90 # 双原子 Morse 势能级与波函数求解
 │   ├── ex02_pulse_synthesis.f90            # 啁啾、双色、太赫兹脉冲时频生成
 │   ├── ex03_split_operator_1d.f90          # 1D 波包动力学演化与 CAP 吸收边界
@@ -220,6 +224,7 @@ GeneralModule/
 │   ├── ex34_relativistic_dirac_cesium.f90       # 铯原子 6s/6p/5d 相对论狄拉克能级、精细结构分裂与 D1/D2 振子强度
 │   ├── ex35_rixs_core_level_spectroscopy.f90    # 铜氧化物 Cu L3 共振非弹性 X 射线散射 2D 能损图谱与声子伴峰
 │   ├── ex36_penning_associative_ionization.f90  # 亚稳态 He*(2^3S)+Ar 潘宁电离与缔合电离空间分流比、PIES 电子能谱与自旋极化抑制
+│   ├── ex37_grid_hamiltonian_krylov.f90 # 三维网格哈密顿量的 Krylov 传播: 三模耦合振子振动光谱 (自关联 FT) 对厚重启 Lanczos 本征值
 │   └── build_examples.sh           # 算例编译运行脚本 (全 36 算例编译运行通过)
 ├── benchmarks/                    # 性能基准、服务器一键复现脚本与机器可读指标
 │   ├── run_server_benchmarks.sh   # 在 GPU 服务器上一键复现全部基准 (四种构建树; 记录 GPU/负载状态)
@@ -1483,6 +1488,17 @@ $$
 
 - **核心 API 映射**：`init_penning_system`, `calc_penning_classical_turning_point`, `calc_penning_cross_sections`, `calc_pies_spectrum`, `calc_penning_thermal_rate`, `calc_ultracold_penning_rates`。
 
+### 50. 三维网格哈密顿量的作用与设备驻留 Krylov 传播 (`mod_grid_hamiltonian_3d`)
+- **理论基础与物理机制**：分子振动哈密顿量在离散变量 / Fourier 网格 / 有限基组表象里都是"直和 + 对角势 + 少数和积项"的形式
+  $H = T_1\otimes I\otimes I + I\otimes T_2\otimes I + I\otimes I\otimes T_3 + V(x_1,x_2,x_3) + \sum_m c_m\, h_1^{(m)}\otimes h_2^{(m)}\otimes h_3^{(m)}$，
+  因而 $H|\psi\rangle$ 只由"沿一个维度的矩阵收缩"与"逐点乘"组成，复杂度 $O\big((3+3M)n^4\big)$（$n^3$ 个网格点），无需构造 $n^3\times n^3$ 稠密矩阵。时间演化用短迭代 Lanczos（§14.1 的 `mod_krylov_propagator` 同一算法）：$|\psi(t+dt)\rangle \approx V_m e^{-iT_m dt}e_1\|\psi\|$，两遍 Gram-Schmidt 全重正交，后验误差 $\beta_{m+1}|[e^{-iT_mdt}]_{m,1}|$，不变子空间自动精确终止。
+- **详细数学表达式**：
+  - **复 Hermitian Lanczos**：整个复波函数进一个 Krylov 空间（复内积 $\langle v_i|w\rangle$，$H$ 实对称所以 $T_m$ 实对称），$|\psi(t+dt)\rangle \approx V_m e^{-iT_mdt}e_1\|\psi\| = \sum_i c_i v_i$，$c = U e^{-i\Lambda dt}U^T e_1$；$e^{-iT_mdt}$ 幺正，**无论 $m$ 是否收敛范数都守恒到舍入**。把实部 / 虚部分别放进各自的 Krylov 空间再拼起来的做法（库的通用 `krylov_propagate_step`）代价相同却不严格幺正：刚性 DVR 格点上未收敛时范数会随步数漂移（128³ 网格 20 步 2%，50 步 29%）。
+  - 主机路径的每一遍全重正把"全部投影"与"全部累减"各合成一次网格扫描（$\pi_i = \langle v_i|w\rangle$ 复数组归约，$w \leftarrow w - \sum_i \pi_i v_i$ 融合累减），OpenMP 并行；设备路径是同样的结构，Krylov 基、投影与系数全部留在设备上，主机每步只接收两个标量（$\alpha_j$ 与剩余范数）。
+- **核心 API 映射**：`init_grid_hamiltonian_3d`（分配并置零 `t1/t2/t3/vpot`，`has_*` 开关控制参与项，和积项写在 `h%sop`）、`grid_h_apply_3d`（无状态 $y = Hx$）、`grid_h_krylov_step_3d`（单步，原位）、`grid_h_krylov_propagate_3d`（整条轨迹一个数据区域）、`destroy_grid_hamiltonian_3d`；状态码 `GRID3D_OK / GRID3D_ERR_NOT_INIT / GRID3D_ERR_KRYLOV / GRID3D_ERR_DIAG / GRID3D_ERR_BLAS`，`use_gpu=` 可强制路径。
+- **验证**（`tests/test_grid_hamiltonian_3d.f90`，44 项断言）：作用对全 Kronecker 积稠密矩阵（逐项单独打开覆盖每条写入 / 累加分支）$2.4\times10^{-16}$；Krylov 传播对库的 `krylov_propagate_step` 作用在稠密矩阵上（含不变子空间提前终止 $m_{\mathrm{eff}} = 24 = n^3$）$1.7\times10^{-14}$，并对**精确的稠密矩阵指数**（全对角化 $Z e^{-i\Lambda t}Z^T\psi_0$，与任何 Lanczos 实现无关）$4.9\times10^{-13}$；可分离哈密顿量三个乘积本征态的复叠加对解析相位 $4.7\times10^{-16}$；**刚性未收敛仍守恒**：有限差分拉普拉斯直和（谱宽 ~1600）上 $dt = 0.5$、$m = 5$ 时后验误差 254（明显不收敛），50 步后范数漂移 $7\times10^{-15}$（五套构建都 ≤ $7\times10^{-15}$，设备路径 $3$–$4\times10^{-15}$），而库的通用传播器在同一区间漂移 29%（gfortran）/ 46%（nvfortran）；误差估计随 $m$ 下降、零哈密顿量恒等传播、状态码；有可见设备时同样的断言在强制设备路径上再跑一遍，并以 cuBLAS GEMM 计数证明路径确实执行。物理算例见 `examples/ex37_grid_hamiltonian_krylov.f90`（三模耦合振子：自关联函数的傅里叶光谱对厚重启 Lanczos 本征值）。
+- **边界**：$H$ 须实对称；Krylov 基占 $m$ 个 $n^3$ 复数组（$256^3$ 网格 $m = 10$ 约 2.6 GB 设备内存）；模块级工作区，非线程安全；范数守恒与收敛无关，但**精度**仍要求 $m$ 与 $dt$ 使后验误差足够小（刚性格点上 $\|H\|dt$ 大时需要更大的 $m$ 或更小的 $dt$）。
+
 ---
 
 ## 📖 详细配置手册
@@ -1572,7 +1588,7 @@ chmod +x run_all_tests.sh
 ./run_all_tests.sh
 ```
 
-**测试结果清单**（2026-12-26 本地 gfortran 串行构建实跑输出；每行数字为该套件的 `[PASS]` 断言数，OpenMP 构建结果相同）：
+**测试结果清单**（2027-01-01 本地 gfortran 串行构建实跑输出；每行数字为该套件的 `[PASS]` 断言数，OpenMP 构建结果相同）：
 ```text
 ================================================================
           Running GeneralModule Test Suite Suite                
@@ -1621,27 +1637,28 @@ chmod +x run_all_tests.sh
  42. coulomb threebody:                         6 /  6 PASSED
  43. qct dynamics:                              5 /  5 PASSED
  44. sop hamiltonian:                           7 /  7 PASSED
- 45. tensor train:                              5 /  5 PASSED
- 46. sparse grid:                               6 /  6 PASSED
- 47. watson rotor:                             46 / 46 PASSED
- 48. polyatomic vib:                           49 / 49 PASSED
- 49. krylov propagator:                         8 /  8 PASSED
- 50. hermitian eig:                             7 /  7 PASSED
- 51. interp 2d:                                 5 /  5 PASSED
- 52. interp 3d:                                 6 /  6 PASSED
- 53. json io:                                   4 /  4 PASSED
- 54. linalg decomp:                             7 /  7 PASSED
- 55. fft2d:                                    13 / 13 PASSED
- 56. suzuki4:                                   3 /  3 PASSED
- 57. adaptive step:                             3 /  3 PASSED
- 58. toml io:                                   4 /  4 PASSED
- 59. parallel scattering:                       4 /  4 PASSED
- 60. sparse eig:                                5 /  5 PASSED
- 61. hermite dvr:                               3 /  3 PASSED
- 62. arnoldi:                                   4 /  4 PASSED
- 63. quantum hardware:                          7 /  7 PASSED
+ 45. grid hamiltonian 3d:                      44 / 44 PASSED
+ 46. tensor train:                              5 /  5 PASSED
+ 47. sparse grid:                               6 /  6 PASSED
+ 48. watson rotor:                             46 / 46 PASSED
+ 49. polyatomic vib:                           49 / 49 PASSED
+ 50. krylov propagator:                         8 /  8 PASSED
+ 51. hermitian eig:                             7 /  7 PASSED
+ 52. interp 2d:                                 5 /  5 PASSED
+ 53. interp 3d:                                 6 /  6 PASSED
+ 54. json io:                                   4 /  4 PASSED
+ 55. linalg decomp:                             7 /  7 PASSED
+ 56. fft2d:                                    13 / 13 PASSED
+ 57. suzuki4:                                   3 /  3 PASSED
+ 58. adaptive step:                             3 /  3 PASSED
+ 59. toml io:                                   4 /  4 PASSED
+ 60. parallel scattering:                       4 /  4 PASSED
+ 61. sparse eig:                                5 /  5 PASSED
+ 62. hermite dvr:                               3 /  3 PASSED
+ 63. arnoldi:                                   4 /  4 PASSED
+ 64. quantum hardware:                          7 /  7 PASSED
 ----------------------------------------------------------------
-ALL UNIT TESTS PASSED SUCCESSFULLY! (100% Pass, 623/623 断言通过; 63 套件)
+ALL UNIT TESTS PASSED SUCCESSFULLY! (100% Pass, 667/667 断言通过; 64 套件)
 ================================================================
 ```
 
@@ -1649,7 +1666,7 @@ ALL UNIT TESTS PASSED SUCCESSFULLY! (100% Pass, 623/623 断言通过; 63 套件)
 
 ## 📊 典型物理算例 (Examples)
 
-位于 `GeneralModule/examples/`，一键编译运行全部 36 大物理前沿算例：
+位于 `GeneralModule/examples/`，一键编译运行全部 37 大物理前沿算例：
 ```bash
 cd GeneralModule/examples
 chmod +x build_examples.sh
@@ -1728,6 +1745,8 @@ chmod +x build_examples.sh
     - **铜氧化物 Cu L3 共振非弹性 X 射线散射 2D 能损图谱与声子伴峰**：利用 Kramers-Heisenberg 二阶截面公式模拟同步辐射共振非弹性 X 射线散射，生成入射能量-能量损失 2D 光谱，并计算 Huang-Rhys 声子级数。
 36. **`ex36_penning_associative_ionization.f90`**
     - **亚稳态 He*(2^3S)+Ar 潘宁电离与缔合电离空间分流比、PIES 电子能谱与自旋极化抑制**：构建高激发亚稳态中性原子碰撞光学势模型，演示极低碰撞动能下缔合电离 $AB^+$ 形成占据绝对主导（分流比 $>85\%$），随动能增大平滑渡越至解离潘宁电离 $A+B^++e^-$ 主导（高能区 AI 占比降至 0%）；精确输出潘宁电离电子发射能谱 (PIES) 奇异峰；计算微开尔文超冷区复散射长度损耗，复现自旋极化禁阻自旋反平行电离通道高达 $10^4$ 倍的超冷量子气体寿命抑制效应。
+37. **`ex37_grid_hamiltonian_krylov.f90`**
+    - **三维网格哈密顿量的设备驻留 Krylov 传播：三模耦合振子的振动光谱**：坐标 sinc-DVR 上的 $H = \sum_i T_i\otimes I\otimes I + \tfrac12\sum_i\omega_i^2 q_i^2 + \lambda\, q_1 q_2 q_3$（动能稠密、势对角、耦合是一个和积项）装进一个 `grid_hamiltonian_3d_t`；一维 DVR 能级自检；$\lambda = 0$ 时乘积基态只获得解析相位 $e^{-iE_0t}$（幅度与相位到 $10^{-13}$）；$\lambda = 0.1$ 时位移高斯波包传播 960 步（后验误差 $\sim10^{-9}$，能量守恒 $\sim10^{-12}$），自关联函数的傅里叶变换给出振动光谱，最低谱峰与厚重启 Lanczos 本征值在谱分辨率内吻合；有可见设备时打印两条路径同一轨迹的耗时与逐点差。
 
 ---
 
@@ -1905,5 +1924,5 @@ AI 将直接利用自包含的类型定义和确定的函数签名生成无错�
 
 - **代码**：MIT 许可证，见根目录 [`LICENSE`](LICENSE)——库源码（`src/`）、Python 包（`python/`）、测试、算例、基准程序、构建与辅助脚本，以及随代码的说明文档。
 - **基准数据**：CC-BY-4.0，见 [`LICENSE-DATA.md`](LICENSE-DATA.md)——`benchmarks/results/`（原始基准与回归日志、节点与 GPU 状态文件）、`benchmarks/metrics.json`、`benchmarks/results.csv`。
-- **稿件**：`paper/` 下的稿件文本与图按投给 *AIResearch* 的许可（CC-BY-NC-4.0）单独授权。
+- **稿件**：`paper/` 下的稿件文本与图按投给 *AIResearch* 的许可（CC-BY-NC-4.0）单独授权。`paper/paper.md` 是已发表稿件的版本记录：LI Hao, *GeneralModule: verified GPU back-ends (cuFFT, cuBLAS, OpenACC) for a zero-dependency Fortran 2008 quantum-dynamics library, and a catalogue of the silent failures they exposed*, **AIResearch** AIR-2026-0006 (2026-12-26)，<https://github.com/l1Ha/AIResearch/tree/main/published/AIR-2026-0006>。稿件不随 `metrics.json` 的演进重渲染（`paper/render.py` 缺省拒绝覆盖）；发表之后的变化——空闲节点上重测的公平主机基线（62×）、新增的三维网格哈密顿量设备路径、667 条断言——逐条记在 [`paper/POST_PUBLICATION.md`](paper/POST_PUBLICATION.md)。引用方式见 [`CITATION.cff`](CITATION.cff)。
 - **教材**：`docs/` 下的《量子动力学数值计算》教材（Markdown / TeX / PDF / DOCX 及其插图）不在上述许可证范围内。

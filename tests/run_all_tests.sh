@@ -160,6 +160,7 @@ TESTS=(
     "test_coulomb_threebody"
     "test_qct_dynamics"
     "test_sop_hamiltonian"
+    "test_grid_hamiltonian_3d"
     "test_tensor_train"
     "test_sparse_grid"
     "test_watson_rotor"

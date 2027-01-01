@@ -44,7 +44,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy scipy matplotlib jsonschema
 
-      - name: Build and Test via CMake (63 Test Suites, 36 Examples)
+      - name: Build and Test via CMake (64 Test Suites, 37 Examples)
         run: |
           # 构建各阶段失败时把错误尾部转发为注解 (无需管理员权限即可诊断)
           if ! cmake -B build -S . > cmake_cfg.log 2>&1; then
@@ -82,7 +82,7 @@ jobs:
           fi
           exit $rc
 
-      - name: Run Direct Fortran Unit Test Suite (63 Test Suites, 623 Assertions)
+      - name: Run Direct Fortran Unit Test Suite (64 Test Suites, 667 Assertions)
         run: |
           bash tests/run_all_tests.sh
 
@@ -102,7 +102,7 @@ jobs:
           python3 scripts/validate_benchmark.py benchmarks/benchmark_results.json \
               benchmarks/baseline.json
 
-      - name: Build & Run Frontier Physical Examples (36 Examples)
+      - name: Build & Run Frontier Physical Examples (37 Examples)
         run: |
           bash examples/build_examples.sh
 
@@ -126,8 +126,10 @@ jobs:
 
       - name: Rendered Documents Match Their Templates (manuscript, GPU results)
         run: |
-          # paper/paper.md and benchmarks/GPU_RESULTS.md are rendered from metrics.json by
-          # paper/render.py; a stale rendering fails here. Figures are not compared (font/backend dependent).
+          # benchmarks/GPU_RESULTS.md is rendered from metrics.json by paper/render.py; a stale
+          # rendering fails here. paper/paper.md is the version of record of AIR-2026-0006 and is
+          # deliberately not re-rendered (render.py refuses without --force), so its diff must be empty.
+          # Figures are not compared (font/backend dependent).
           python3 paper/render.py
           git diff --stat -- paper/paper.md benchmarks/GPU_RESULTS.md
           git diff --exit-code -- paper/paper.md benchmarks/GPU_RESULTS.md

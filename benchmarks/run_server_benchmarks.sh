@@ -27,7 +27,7 @@ TG="${2:?}"; TF="${3:?}"; TN="${4:?}"; TGCC="${5:?}"
 THREADS="${6:-32}"
 MAXWAIT="${7:-0}"
 MAXLOAD="${8:-0}"
-BENCHES_GPU="bench_gpu bench_fft_scale bench_sop bench_qhw bench_cublas_kernels bench_acc_access"
+BENCHES_GPU="bench_gpu bench_fft_scale bench_sop bench_qhw bench_cublas_kernels bench_acc_access bench_grid3d"
 BENCHES_CPU="bench_gpu bench_fft_scale bench_sop bench_qhw"
 
 mkdir -p "$OUT"
@@ -164,21 +164,25 @@ ensure_idle qhw_gpu;          run_bench "$TG" bench_qhw              qhw_gpu.log
 ensure_idle cublas_kernels;   run_bench "$TG" bench_cublas_kernels   cublas_kernels.log
 ensure_idle acc_access;       run_bench "$TG" bench_acc_access       acc_access.log
 ensure_idle bench_gpu;        run_bench "$TG" bench_gpu              bench_gpu.log
+ensure_idle grid3d_gpu_cublas; run_bench "$TG" bench_grid3d          grid3d_gpu_cublas.log
 echo "gpu_state_after: $(gpu_state)" > "$OUT/after.state"
 
 log "=== GPU + hand-written OpenACC kernels tree: $TF"
 ensure_idle sop_gpu_fallback; run_bench "$TF" bench_sop              sop_gpu_fallback.log
+ensure_idle grid3d_gpu_fallback; run_bench "$TF" bench_grid3d       grid3d_gpu_fallback.log
 
 log "=== CPU trees (OMP_NUM_THREADS=$THREADS and 1)"
 echo "cpu_state_before: $(uptime) | $(gpu_state)" > "$OUT/cpu.state"
 run_bench "$TGCC" bench_sop        sop_cpu_gfortran_omp${THREADS}.log  OMP_NUM_THREADS=$THREADS
 run_bench "$TGCC" bench_fft_scale  fft_cpu_gfortran_omp${THREADS}.log OMP_NUM_THREADS=$THREADS
 run_bench "$TGCC" bench_qhw        qhw_cpu_gfortran_omp${THREADS}.log OMP_NUM_THREADS=$THREADS
+run_bench "$TGCC" bench_grid3d     grid3d_cpu_gfortran_omp${THREADS}.log OMP_NUM_THREADS=$THREADS
 run_bench "$TGCC" bench_sop        sop_cpu_gfortran_omp1.log          OMP_NUM_THREADS=1
 run_bench "$TGCC" bench_fft_scale  fft_cpu_gfortran_omp1.log          OMP_NUM_THREADS=1
 run_bench "$TGCC" bench_qhw        qhw_cpu_gfortran_omp1.log          OMP_NUM_THREADS=1
 run_bench "$TN"   bench_sop        sop_cpu_nvfortran_omp${THREADS}.log OMP_NUM_THREADS=$THREADS
 run_bench "$TN"   bench_fft_scale  fft_cpu_nvfortran_omp${THREADS}.log OMP_NUM_THREADS=$THREADS
 run_bench "$TN"   bench_qhw        qhw_cpu_nvfortran_omp${THREADS}.log OMP_NUM_THREADS=$THREADS
+run_bench "$TN"   bench_grid3d     grid3d_cpu_nvfortran_omp${THREADS}.log OMP_NUM_THREADS=$THREADS
 echo "load_after: $(uptime)" >> "$OUT/run.log"
 log "DONE -> $OUT"

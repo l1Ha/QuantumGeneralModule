@@ -1,0 +1,2 @@
+cpu_state_before:  16:39:59 up 107 days,  6:09,  1 user,  load average: 13.25, 11.19, 10.67 | gpu_utilization_percent=100 other_compute_processes=1 load1=13.25
+cpu_state_after:  16:40:22 up 107 days,  6:09,  1 user,  load average: 9.41, 10.45, 10.44 | gpu_utilization_percent=100 other_compute_processes=1 load1=9.41

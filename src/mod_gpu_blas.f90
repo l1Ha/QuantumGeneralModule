@@ -35,6 +35,7 @@ module mod_gpu_blas
     public :: gpublas_available, gpublas_dgemm, gpublas_dgemm_batched
     public :: GPUBLAS_OK, GPUBLAS_ERR_NOT_BUILT, GPUBLAS_ERR_NO_DEVICE, GPUBLAS_ERR_HANDLE
     public :: GPUBLAS_ERR_ARG, GPUBLAS_ERR_NOT_PRESENT, GPUBLAS_ERR_EXEC
+    public :: gpublas_gemm_count
 
     !> 状态码 (与库内其它例程一致: 0 正常)
     integer, parameter :: GPUBLAS_OK = 0
@@ -44,6 +45,10 @@ module mod_gpu_blas
     integer, parameter :: GPUBLAS_ERR_ARG = 4           !< 调用参数非法 (转置标志等)
     integer, parameter :: GPUBLAS_ERR_NOT_PRESENT = 5   !< 数组不在 OpenACC 数据区域内
     integer, parameter :: GPUBLAS_ERR_EXEC = 6          !< cuBLAS 执行失败
+
+    !> 成功执行的 GEMM 调用数 (单个与批量各计一次): 供测试断言"设备路径确实执行了",
+    !! 而不是从耗时推断 (见 mod_gpu_fft 的变换计数器)
+    integer, save :: n_gemm_calls = 0
 
 #if defined(GM_HAVE_CUBLAS)
     !< 编译期常量: cuBLAS 后端已链接
@@ -94,6 +99,12 @@ module mod_gpu_blas
 
 contains
 
+    !> 成功执行的 GEMM 调用数 (未链接 cuBLAS 的构建恒为 0)
+    function gpublas_gemm_count() result(count)
+        integer :: count
+        count = n_gemm_calls
+    end function gpublas_gemm_count
+
 #if defined(GM_HAVE_CUBLAS)
 
     !> \brief C = alpha * op(A) * op(B) + beta * C, 三个数组都须在调用方的 OpenACC 数据区域内
@@ -134,6 +145,7 @@ contains
             call gpublas_fail(GPUBLAS_ERR_EXEC, stat)
             return
         end if
+        n_gemm_calls = n_gemm_calls + 1
         if (present(stat)) stat = GPUBLAS_OK
     end subroutine gpublas_dgemm
 
@@ -176,6 +188,7 @@ contains
             call gpublas_fail(GPUBLAS_ERR_EXEC, stat)
             return
         end if
+        n_gemm_calls = n_gemm_calls + 1
         if (present(stat)) stat = GPUBLAS_OK
     end subroutine gpublas_dgemm_batched
 

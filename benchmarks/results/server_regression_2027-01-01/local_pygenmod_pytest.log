@@ -1,0 +1,73 @@
+test_cap_complex_symmetric_sr (__main__.TestArnoldi) ... ok
+test_exact_spectrum_selection_semantics (__main__.TestArnoldi) ... ok
+test_residual_estimate_matches_true (__main__.TestArnoldi) ... ok
+test_hermite_functions (__main__.TestHermiteDVR) ... ok
+test_ho_exact_levels (__main__.TestHermiteDVR) ... ok
+test_nodes_weights_moments (__main__.TestHermiteDVR) ... ok
+test_quartic_convergence_fgh (__main__.TestHermiteDVR) ... ok
+test_full_space_exact (__main__.TestMCTDHCore) ... ok
+test_reduced_conservation_and_convergence (__main__.TestMCTDHCore) ... ok
+test_separable_product_tracking (__main__.TestMCTDHCore) ... ok
+test_all_names_importable (__main__.TestPublicAPI) ... ok
+test_adaptive_step (__main__.TestPyGenMod) ... ok
+test_constants_and_units (__main__.TestPyGenMod) ... ok
+test_continuous_scattering_wavefunction (__main__.TestPyGenMod) ... <frozen importlib._bootstrap>:671: ImportWarning: DynamicImporter.exec_module() not found; falling back to load_module()
+<frozen importlib._bootstrap>:671: ImportWarning: DynamicImporter.exec_module() not found; falling back to load_module()
+ok
+test_coulomb_atomic (__main__.TestPyGenMod) ... ok
+test_differential_cross_sections (__main__.TestPyGenMod) ... ok
+test_driven_mollow (__main__.TestPyGenMod)
+Driven-dissipative two-level: saturation steady state, Mollow ... ok
+test_dvr_fgh_harmonic_oscillator (__main__.TestPyGenMod) ... ok
+test_field_scattering_module (__main__.TestPyGenMod) ... ok
+test_general_steady_state (__main__.TestPyGenMod)
+General n-level Lindblad steady state (book Sec 10.5 extension). ... ok
+test_hermitian_eig (__main__.TestPyGenMod) ... ok
+test_hhg_and_multistate (__main__.TestPyGenMod) ... ok
+test_interp_2d (__main__.TestPyGenMod) ... ok
+test_interp_3d (__main__.TestPyGenMod) ... ok
+test_irc_reaction_path (__main__.TestPyGenMod)
+IRC (book Sec 3.2): analytic gradient, mass-weighted Gonzalez-Schlegel ... ok
+test_json_io (__main__.TestPyGenMod) ... ok
+test_krylov_propagator (__main__.TestPyGenMod) ... ok
+test_linalg_decomp (__main__.TestPyGenMod) ... ok
+test_multichannel_close_coupling (__main__.TestPyGenMod) ... ok
+test_open_quantum_spectral (__main__.TestPyGenMod)
+Open-system spectral methods (book Sec 10.5): Liouvillian ... ok
+test_parallel_scattering (__main__.TestPyGenMod) ... ok
+test_partial_trace_entanglement (__main__.TestPyGenMod)
+Partial trace + entanglement entropy (book Sec 10.5 toolbox). ... ok
+test_polyatomic_vib (__main__.TestPyGenMod) ... ok
+test_pulse_generation (__main__.TestPyGenMod) ... ok
+test_rovibrational (__main__.TestPyGenMod) ... ok
+test_scattering (__main__.TestPyGenMod) ... ok
+test_sparse_eig (__main__.TestPyGenMod) ... ok
+test_splitting_orders (__main__.TestPyGenMod) ... ok
+test_toml_io (__main__.TestPyGenMod) ... ok
+test_visualizer_smoke (__main__.TestPyGenMod) ... ok
+test_wigner_levinson (__main__.TestPyGenMod)
+Wigner time delay + Levinson theorem (book Sec 7.2 extension). ... ok
+test_ebk_action_quantization (__main__.TestQCT) ... ok
+test_ensemble_statistics (__main__.TestQCT) ... ok
+test_internal_energy_bound (__main__.TestQCT) ... ok
+test_parallel_ensemble_execution (__main__.TestQCT) ... [Scattering] Scattering wavefunction plot saved to: test_scat_wf.png
+[Scattering] Differential cross section plot saved to: test_dcs.png
+[Scattering] Multichannel S-matrix plot saved to: test_smat.png
+[Scattering] Feshbach resonance plot saved to: test_fb.png
+[Scattering] High-resolution figure saved to: test_scat.png
+[Visualizer] Saved figure to: test_ho.png
+ok
+test_trajectory_conservation (__main__.TestQCT) ... ok
+test_zpe_constraint_and_thermal_rate (__main__.TestQCT) ... ok
+test_apply_matches_dense (__main__.TestSOPHamiltonian) ... ok
+test_potfit_reconstruction (__main__.TestSOPHamiltonian) ... ok
+test_coefficient_equals_difference_form (__main__.TestSparseGrid) ... ok
+test_integration_convergence (__main__.TestSparseGrid) ... ok
+test_operator_from_sop (__main__.TestTensorTrain) ... ok
+test_roundtrip_and_dot (__main__.TestTensorTrain) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 13.308s
+
+OK
+PY_RC=0

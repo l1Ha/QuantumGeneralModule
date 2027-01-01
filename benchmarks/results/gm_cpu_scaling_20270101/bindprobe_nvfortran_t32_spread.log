@@ -1,0 +1,10 @@
+[omp_bind_probe] max_threads=32
+[omp_bind_probe] cpus_online=192  main thread before parallel region: cpus_allowed=1 first=0 last=0 rc=0
+[omp_bind_probe] thread=0  cpus_allowed=1  first=0  last=0
+[omp_bind_probe] thread=1  cpus_allowed=1  first=6  last=6
+[omp_bind_probe] thread=2  cpus_allowed=1  first=12  last=12
+[omp_bind_probe] thread=3  cpus_allowed=1  first=18  last=18
+[omp_bind_probe] thread=31  cpus_allowed=1  first=186  last=186
+[omp_bind_probe] threads=32  restricted=32  cpus_allowed_per_thread=1
+[omp_bind_probe] first_cpu_range=0..186  last_cpu_range=0..186
+[omp_bind_probe] done

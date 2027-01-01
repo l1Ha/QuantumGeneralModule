@@ -245,7 +245,7 @@
     },
     "dispatch_thresholds": {
       "type": "object",
-      "description": "Size thresholds at which the public entry points switch to the device path.",
+      "description": "Size thresholds at which the public entry points switch to the device path. GRID3D_GPU_MIN_N applies to the stateless grid_h_apply_3d; the Krylov propagators use the device whenever one is visible.",
       "additionalProperties": {
         "type": "object",
         "required": [
@@ -945,6 +945,333 @@
           },
           "provenance": {
             "type": "object"
+          }
+        }
+      }
+    },
+    "grid_hamiltonian_krylov": {
+      "type": "object",
+      "description": "benchmarks/bench_grid3d.f90: grid_h_apply_3d, grid_h_krylov_step_3d and grid_h_krylov_propagate_3d (3-D grid Hamiltonian, device-resident Krylov); rows keyed by grid edge n.",
+      "required": [
+        "rows"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "krylov_dim": {
+          "type": "integer"
+        },
+        "dt_au": {
+          "type": "number"
+        },
+        "traj_steps": {
+          "type": "integer"
+        },
+        "openmp_threads": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "points",
+              "gflop_per_apply"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "gflop_per_apply": {
+                "type": "number"
+              },
+              "host_serial_nvfortran_apply_ms": {
+                "type": "number"
+              },
+              "host_serial_nvfortran_apply_gflops": {
+                "type": "number"
+              },
+              "host_serial_nvfortran_step_ms": {
+                "type": "number"
+              },
+              "host_serial_nvfortran_traj_ms": {
+                "type": "number"
+              },
+              "device_cublas_apply_ms": {
+                "type": "number"
+              },
+              "device_cublas_apply_gflops": {
+                "type": "number"
+              },
+              "apply_rel_diff_dev_host": {
+                "type": "number"
+              },
+              "device_cublas_step_ms": {
+                "type": "number"
+              },
+              "step_rel_diff_dev_host": {
+                "type": "number"
+              },
+              "m_used": {
+                "type": "integer"
+              },
+              "err_est_host": {
+                "type": "number"
+              },
+              "device_cublas_traj_ms": {
+                "type": "number"
+              },
+              "traj_steps": {
+                "type": "integer"
+              },
+              "traj_rel_diff_dev_host": {
+                "type": "number"
+              },
+              "traj_norm_drift_host": {
+                "type": "number"
+              },
+              "device_acc_fallback_apply_ms": {
+                "type": "number"
+              },
+              "device_acc_fallback_step_ms": {
+                "type": "number"
+              },
+              "device_acc_fallback_traj_ms": {
+                "type": "number"
+              },
+              "host_gfortran_openmp32_apply_ms": {
+                "type": "number"
+              },
+              "host_gfortran_openmp32_step_ms": {
+                "type": "number"
+              },
+              "host_gfortran_openmp32_traj_ms": {
+                "type": "number"
+              },
+              "host_gfortran_1thread_apply_ms": {
+                "type": "number"
+              },
+              "host_gfortran_1thread_step_ms": {
+                "type": "number"
+              },
+              "host_gfortran_1thread_traj_ms": {
+                "type": "number"
+              },
+              "host_nvfortran_openmp32_apply_ms": {
+                "type": "number"
+              },
+              "host_nvfortran_openmp32_step_ms": {
+                "type": "number"
+              },
+              "host_nvfortran_openmp32_traj_ms": {
+                "type": "number"
+              },
+              "speedup_cublas_apply_ms_vs_gfortran_openmp32": {
+                "type": "number"
+              },
+              "speedup_cublas_step_ms_vs_gfortran_openmp32": {
+                "type": "number"
+              },
+              "speedup_cublas_traj_ms_vs_gfortran_openmp32": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cpu_thread_scaling": {
+      "type": "object",
+      "description": "benchmarks/run_cpu_scaling.sh output: OpenMP thread-count sweep, thread-placement sweep and the thread-affinity probe; raw logs copied under raw_results_dir with SHA-256 in raw_file_sha256.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "window_state": {
+          "type": "string"
+        },
+        "settled_s": {
+          "type": "integer"
+        },
+        "load1_after_settle": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "object"
+        },
+        "raw_results_dir": {
+          "type": "string"
+        },
+        "raw_file_sha256": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "thread_scaling": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "benchmark",
+              "compiler",
+              "threads",
+              "placement",
+              "log",
+              "rows"
+            ],
+            "properties": {
+              "benchmark": {
+                "enum": [
+                  "sop_apply_3d",
+                  "fft"
+                ]
+              },
+              "compiler": {
+                "type": "string"
+              },
+              "threads": {
+                "type": "integer"
+              },
+              "placement": {
+                "type": "string"
+              },
+              "log": {
+                "type": "string"
+              },
+              "load1_before": {
+                "type": "string"
+              },
+              "canary_ms_range": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "placement": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "benchmark",
+              "compiler",
+              "threads",
+              "placement",
+              "log",
+              "rows"
+            ],
+            "properties": {
+              "benchmark": {
+                "enum": [
+                  "sop_apply_3d",
+                  "fft"
+                ]
+              },
+              "compiler": {
+                "type": "string"
+              },
+              "threads": {
+                "type": "integer"
+              },
+              "placement": {
+                "type": "string"
+              },
+              "log": {
+                "type": "string"
+              },
+              "load1_before": {
+                "type": "string"
+              },
+              "canary_ms_range": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "bind_probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "compiler",
+              "threads",
+              "placement",
+              "log"
+            ],
+            "properties": {
+              "compiler": {
+                "type": "string"
+              },
+              "threads": {
+                "type": "integer"
+              },
+              "placement": {
+                "type": "string"
+              },
+              "log": {
+                "type": "string"
+              },
+              "cpus_online": {
+                "type": "integer"
+              },
+              "max_threads": {
+                "type": "integer"
+              },
+              "threads_restricted": {
+                "type": "integer"
+              },
+              "cpus_allowed_per_thread": {
+                "type": "integer"
+              },
+              "first_cpu_range": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "last_cpu_range": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "built_without_openmp": {
+                "type": "boolean"
+              }
+            }
           }
         }
       }

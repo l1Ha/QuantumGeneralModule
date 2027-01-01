@@ -241,6 +241,11 @@ source-dir = "tests"
 main = "test_sop_hamiltonian.f90"
 
 [[test]]
+name = "test_grid_hamiltonian_3d"
+source-dir = "tests"
+main = "test_grid_hamiltonian_3d.f90"
+
+[[test]]
 name = "test_fft2d"
 source-dir = "tests"
 main = "test_fft2d.f90"
@@ -434,6 +439,11 @@ main = "ex35_rixs_core_level_spectroscopy.f90"
 name = "ex36_penning_associative_ionization"
 source-dir = "examples"
 main = "ex36_penning_associative_ionization.f90"
+
+[[example]]
+name = "ex37_grid_hamiltonian_krylov"
+source-dir = "examples"
+main = "ex37_grid_hamiltonian_krylov.f90"
 
 
 

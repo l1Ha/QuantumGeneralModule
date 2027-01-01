@@ -1,0 +1,44 @@
+# Citation metadata for GeneralModule (GitHub recognizes this file).
+# The benchmark data in benchmarks/results/ is CC-BY-4.0 (LICENSE-DATA.md); the code is MIT (LICENSE).
+
+cff-version: 1.2.0
+message: >-
+  If you use GeneralModule in your research, please cite both the software
+  and the accompanying article.
+title: "GeneralModule: a zero-dependency Fortran 2008 library for quantum-dynamics simulation"
+type: software
+authors:
+  - family-names: Li
+    given-names: Hao
+    affiliation: "Southern University of Science and Technology, Shenzhen, China"
+    email: lih_ao@outlook.com
+identifiers:
+  - type: url
+    value: "https://github.com/l1Ha/QuantumGeneralModule"
+    description: "Source repository"
+repository-code: "https://github.com/l1Ha/QuantumGeneralModule"
+license: MIT
+version: "0.1.0"
+date-released: "2027-01-01"
+abstract: >-
+  GeneralModule is a Fortran 2008 library of quantum-dynamics algorithms (DVR and
+  Fourier-grid methods, split-operator and polynomial propagators, short-iterative
+  Lanczos Krylov propagation, sum-of-products Hamiltonians, tensor-train and sparse-grid
+  tools, scattering, strong-field and surface dynamics) with no mandatory external
+  dependencies, a Python companion package, 64 unit-test suites and 37 worked examples,
+  and optional verified GPU back-ends (OpenACC, cuFFT, cuBLAS) behind unchanged APIs.
+keywords:
+  - quantum dynamics
+  - Fortran 2008
+  - wavepacket propagation
+  - discrete variable representation
+  - Krylov subspace
+  - sum-of-products Hamiltonian
+  - OpenACC
+  - cuBLAS
+  - cuFFT
+related-identifiers:
+  - type: other
+    value: "https://github.com/l1Ha/AIResearch/tree/main/published/AIR-2026-0006"
+    description: "AIR-2026-0006: GeneralModule verified GPU back-ends and a catalogue of the silent failures they exposed"
+    relation: documents

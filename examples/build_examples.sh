@@ -70,6 +70,7 @@ EXAMPLES=(
     "ex34_relativistic_dirac_cesium"
     "ex35_rixs_core_level_spectroscopy"
     "ex36_penning_associative_ionization"
+    "ex37_grid_hamiltonian_krylov"
 )
 
 for ex in "${EXAMPLES[@]}"; do

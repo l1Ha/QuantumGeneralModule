@@ -1,0 +1,152 @@
+[run_cpu_scaling] building two CPU trees
+[run_cpu_scaling] note: omp_bind_probe not built in /storage/home/lih/BM_n
+[run_cpu_scaling] load before session:  16:00:10 up 107 days,  5:29,  1 user,  load average: 4.04, 1.73, 1.24
+load_before_session:  16:00:10 up 107 days,  5:29,  1 user,  load average: 4.04, 1.73, 1.24
+[run_cpu_scaling] === pass 1: thread counts (OMP_NUM_THREADS only)
+[run_cpu_scaling] --- threads=1
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t1 lines=28 load1=2.03
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t1 lines=38 load1=2.01
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t1 lines=28 load1=2.00
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t1 lines=38 load1=2.00
+[run_cpu_scaling] --- threads=2
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t2 lines=28 load1=2.87
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t2 lines=38 load1=2.71
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t2 lines=28 load1=2.96
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t2 lines=38 load1=2.76
+[run_cpu_scaling] --- threads=4
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t4 lines=28 load1=4.01
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t4 lines=38 load1=3.72
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t4 lines=28 load1=4.53
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t4 lines=38 load1=4.21
+[run_cpu_scaling] --- threads=8
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t8 lines=28 load1=6.33
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t8 lines=38 load1=5.41
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t8 lines=28 load1=7.16
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t8 lines=38 load1=5.80
+[run_cpu_scaling] --- threads=16
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t16 lines=28 load1=8.98
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t16 lines=38 load1=6.60
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t16 lines=28 load1=10.15
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t16 lines=38 load1=7.37
+[run_cpu_scaling] --- threads=24
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t24 lines=28 load1=12.37
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t24 lines=38 load1=8.83
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t24 lines=28 load1=13.42
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t24 lines=38 load1=10.18
+[run_cpu_scaling] --- threads=32
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t32 lines=28 load1=15.23
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t32 lines=38 load1=10.72
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t32 lines=28 load1=14.94
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t32 lines=38 load1=11.27
+[run_cpu_scaling] --- threads=48
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t48 lines=28 load1=16.44
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t48 lines=38 load1=11.51
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t48 lines=28 load1=16.63
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t48 lines=38 load1=11.64
+[run_cpu_scaling] --- threads=64
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t64 lines=28 load1=19.84
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t64 lines=38 load1=13.75
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t64 lines=28 load1=15.35
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t64 lines=38 load1=11.56
+[run_cpu_scaling] --- threads=96
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t96 lines=28 load1=23.49
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t96 lines=38 load1=17.39
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t96 lines=28 load1=28.02
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t96 lines=38 load1=24.59
+[run_cpu_scaling] --- threads=128
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t128 lines=28 load1=30.47
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t128 lines=38 load1=20.76
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t128 lines=28 load1=44.74
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t128 lines=38 load1=30.15
+[run_cpu_scaling] --- threads=192
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t192 lines=28 load1=55.19
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t192 lines=38 load1=37.04
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t192 lines=28 load1=42.22
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t192 lines=38 load1=28.50
+[run_cpu_scaling] === pass 2: thread placement at selected thread counts
+[run_cpu_scaling] --- threads=8 placement=none
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t8_none lines=10 load1=28.50
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t8_none lines=28 load1=19.87
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t8_none lines=38 load1=13.39
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t8_none lines=28 load1=11.01
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t8_none lines=38 load1=8.02
+[run_cpu_scaling] --- threads=8 placement=close
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t8_close lines=10 load1=8.02
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t8_close lines=28 load1=7.89
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t8_close lines=38 load1=6.61
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t8_close lines=28 load1=7.67
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t8_close lines=38 load1=5.99
+[run_cpu_scaling] --- threads=8 placement=spread
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t8_spread lines=10 load1=5.99
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t8_spread lines=28 load1=7.33
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t8_spread lines=38 load1=5.23
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t8_spread lines=28 load1=6.53
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t8_spread lines=38 load1=5.26
+[run_cpu_scaling] --- threads=32 placement=none
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t32_none lines=10 load1=5.26
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t32_none lines=28 load1=4.76
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t32_none lines=38 load1=5.59
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t32_none lines=28 load1=8.79
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t32_none lines=38 load1=6.47
+[run_cpu_scaling] --- threads=32 placement=close
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t32_close lines=10 load1=6.47
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t32_close lines=28 load1=10.55
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t32_close lines=38 load1=7.63
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t32_close lines=28 load1=13.25
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t32_close lines=38 load1=9.41
+[run_cpu_scaling] --- threads=32 placement=spread
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t32_spread lines=10 load1=9.41
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t32_spread lines=28 load1=12.15
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t32_spread lines=38 load1=8.69
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t32_spread lines=28 load1=11.79
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t32_spread lines=38 load1=8.45
+[run_cpu_scaling] --- threads=96 placement=none
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t96_none lines=10 load1=8.45
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t96_none lines=28 load1=22.06
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t96_none lines=38 load1=22.83
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t96_none lines=28 load1=29.62
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t96_none lines=38 load1=21.78
+[run_cpu_scaling] --- threads=96 placement=close
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t96_close lines=10 load1=21.78
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t96_close lines=28 load1=38.44
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t96_close lines=38 load1=26.00
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t96_close lines=28 load1=35.63
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t96_close lines=38 load1=26.09
+[run_cpu_scaling] --- threads=96 placement=spread
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t96_spread lines=10 load1=26.09
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t96_spread lines=28 load1=36.99
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t96_spread lines=38 load1=25.05
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t96_spread lines=28 load1=31.66
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t96_spread lines=38 load1=23.24
+[run_cpu_scaling] --- threads=192 placement=none
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t192_none lines=10 load1=23.24
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t192_none lines=28 load1=46.77
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t192_none lines=38 load1=31.50
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t192_none lines=28 load1=39.44
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t192_none lines=38 load1=53.87
+[run_cpu_scaling] --- threads=192 placement=close
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t192_close lines=10 load1=53.87
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t192_close lines=28 load1=191.70
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t192_close lines=38 load1=166.69
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t192_close lines=28 load1=192.78
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t192_close lines=38 load1=164.66
+[run_cpu_scaling] --- threads=192 placement=spread
+[run_cpu_scaling]   exit=0 bindprobe_gfortran_t192_spread lines=10 load1=164.66
+[run_cpu_scaling]   exit=0 sop_cpu_gfortran_t192_spread lines=28 load1=192.66
+[run_cpu_scaling]   exit=0 fft_cpu_gfortran_t192_spread lines=38 load1=168.55
+[run_cpu_scaling] skip omp_bind_probe in /storage/home/lih/BM_n (not built)
+[run_cpu_scaling]   exit=0 sop_cpu_nvfortran_t192_spread lines=28 load1=158.67
+[run_cpu_scaling]   exit=0 fft_cpu_nvfortran_t192_spread lines=38 load1=161.58
+load_after:  17:05:51 up 107 days,  6:35,  3 users,  load average: 161.58, 166.45, 129.89
+[run_cpu_scaling] DONE -> /storage/home/lih/gm_cpu_scaling_20270101

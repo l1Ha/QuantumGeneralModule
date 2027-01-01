@@ -1,0 +1,1637 @@
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+[1/2] Compiling all modules in src/ (parallel, up to 16 jobs)...
+[compile_modules] compiled 66 modules in 5 wave(s) with up to 16 parallel jobs
+
+>> Compiling and running 64 test suites with 16 parallel jobs...
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+================================================================
+================================================================
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+          Running GeneralModule Test Suite Suite                
+          Running GeneralModule Test Suite Suite                
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+================================================================
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+================================================================
+================================================================
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+          Running GeneralModule Test Suite Suite                
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+================================================================
+          Running GeneralModule Test Suite Suite                
+================================================================
+
+>> test_constants (726 ms)
+==================================================
+       GeneralModule Unit Tests: Constants        
+==================================================
+ [PASS]                       PI definition
+ [PASS]                    TWOPI definition
+ [PASS]                   SQRTPI definition
+ [PASS]            fs -> au -> fs roundtrip
+ [PASS]            eV -> au -> eV roundtrip
+ [PASS]        cm-1 -> au -> cm-1 roundtrip
+ [PASS] Angstrom -> au -> Angstrom roundtri
+ [PASS]      Debye -> au -> Debye roundtrip
+ [PASS]      W/cm2 -> au -> W/cm2 roundtrip
+ [PASS]          amu -> au -> amu roundtrip
+--------------------------------------------------
+Constants Tests: 10 / 10 PASSED.
+SUCCESS: All constants tests passed.
+
+>> test_special_functions (569 ms)
+==================================================
+   GeneralModule Unit Tests: Special Functions    
+==================================================
+ [PASS]                    Legendre P0(0.5)
+ [PASS]                    Legendre P1(0.5)
+ [PASS]                    Legendre P2(0.5)
+ [PASS]                    Legendre P3(0.5)
+ [PASS]            Assoc Legendre P1^1(0.6)
+ [PASS]            Assoc Legendre P2^1(0.6)
+ [PASS]            Wigner 3j (1 1 0; 0 0 0)
+ [PASS]            Wigner 3j (1 1 2; 0 0 0)
+ [PASS]            Wigner 3j selection rule
+ [PASS]                    CG <1,0,1,0|0,0>
+ [PASS]      rot_matrix_cos_theta <0|cos|1>
+ [PASS]   rot_matrix_cos2_theta <0|cos^2|0>
+--------------------------------------------------
+Special Functions Tests: 12 / 12 PASSED.
+SUCCESS: All special functions tests passed.
+
+>> test_dvr_grid (799 ms)
+==================================================
+       GeneralModule Unit Tests: DVR Grid         
+==================================================
+ [PASS]              Sinc-DVR T_ij symmetry
+ [PASS]                     FGH status code
+ [PASS]            HO Ground State E0 = 0.5
+ [PASS]           HO First Excited E1 = 1.5
+ [PASS]          HO Second Excited E2 = 2.5
+ [PASS]           HO Third Excited E3 = 3.5
+ [PASS]          Legendre weights sum = 2.0
+ [PASS]         Legendre nodes antisymmetry
+ [PASS]                  Legendre J2 status
+ [PASS]      Legendre J2 spectrum max error
+--------------------------------------------------
+DVR Grid Tests: 10 / 10 PASSED.
+SUCCESS: All DVR grid tests passed.
+
+>> test_laser_pulse (550 ms)
+==================================================
+      GeneralModule Unit Tests: Laser Pulse       
+==================================================
+ [PASS]        Gaussian envelope peak (t=0)
+ [PASS]      Gaussian envelope at FWHM edge
+ [PASS]          Peak electric field at t=0
+ [PASS]           Sin^2 envelope peak (t=0)
+ [PASS]             Sin^2 envelope at t=tau
+ [PASS]  Sin^2 envelope outside [-tau, tau]
+ [PASS]              Stark shift at theta=0
+ [PASS]           Stark shift at theta=pi/2
+ [PASS]          Timeseries center envelope
+--------------------------------------------------
+Laser Pulse Tests:  9 /  9 PASSED.
+SUCCESS: All laser pulse tests passed.
+
+>> test_propagators (584 ms)
+==================================================
+     GeneralModule Unit Tests: Propagators        
+==================================================
+ [PASS]       Bloch Pi-pulse inversion w=+1
+ [PASS]       Bloch norm conservation |R|=1
+ [PASS]         Initial wavepacket norm = 1
+ [PASS]    Split-operator norm conservation
+ [PASS]            CAP zero inside boundary
+ [PASS]    CAP negative imaginary potential
+ [PASS] Boltzmann weights partition sum = 1
+ [PASS]        Boltzmann ground state at 0K
+--------------------------------------------------
+Propagator Tests:  8 /  8 PASSED.
+SUCCESS: All propagator tests passed.
+
+>> test_atomic_hhg (1268 ms)
+==================================================
+  GeneralModule Extended Tests: Atomic & Dynamics 
+==================================================
+ [PASS]              Hydrogen Ip = 0.5 a.u.
+ [PASS]               Argon Ip = 0.579 a.u.
+ [PASS]                Keldysh gamma = 1.14
+ [PASS]                    Ponderomotive Up
+ [PASS]          HHG Cutoff Law Ip + 3.17Up
+ [PASS]               Soft-core V(0) = -1.0
+ [PASS]            Soft-core dV/dx(0) = 0.0
+ [PASS]       ADK rate positive & monotonic
+ [PASS]          Elliptical field Ey at t=0
+ [PASS]             Vector potential A(0)=0
+ [PASS]            Landau-Zener probability
+ [PASS]      Initial State 2 population = 0
+ [PASS] 2-Channel total population conserva
+ [PASS] 2D Split-Operator norm conservation
+--------------------------------------------------
+Extended Tests: 14 / 14 PASSED.
+SUCCESS: All extended tests passed.
+
+>> test_laser_rovibrational_control (1079 ms)
+====================================================================
+      GeneralModule: Laser Rovibrational State Control Test       
+====================================================================
+ [PASS]          FGH bound states solved successfully
+ Vibrational Energies E_v (cm^-1):     2047.48081  6012.39229  9803.90359
+ Rotational Constants B_v (cm^-1):       20.61548    19.94856    19.27266
+ v=0 -> v=1 Transition Dipole (a.u.): -0.049829
+ [PASS]       FC diagonal normalization FC(0,0) = 1.0
+ [PASS]       FC diagonal normalization FC(1,1) = 1.0
+ [PASS]        Dipole selection rule <0,0|mu|0,0> = 0
+ [PASS]      Dipole matrix element |<0,0|mu|1,1>| > 0
+------------------------------------------------------------
+ Resonant IR Pulse Frequency:       4004.81 cm^-1
+ Resonant Photon Energy:               0.50 eV
+ Laser Duration (FWHM):               80.00 fs
+ Laser Peak Electric Field:          0.0150 a.u.
+------------------------------------------------------------
+ [PASS]     Total probability norm conservation = 1.0
+ Final Rovibrational State Populations P(v, J):
+     v \ J       J = 0       J = 1       J = 2       J = 3
+------------------------------------------------------------
+  v =  0     0.61682     0.00000     0.02312     0.00000
+  v =  1     0.00000     0.29160     0.00000     0.00354
+  v =  2     0.02099     0.00000     0.04392     0.00000
+------------------------------------------------------------
+ Total v=0 Population:     0.6399
+ Total v=1 Population:     0.2951
+ Total v=2 Population:     0.0649
+------------------------------------------------------------
+ [PASS] Target rovibrational state |1,1> excited (> 2
+ [PASS] Total v=1 population significantly populated 
+>> Rovibrational dynamics history saved to: test_rovibrational_dynamics.dat
+============================================================
+ [PASS] Hoehnl-London factors: closed forms + sum rule + M-sum
+ [PASS] HL perpendicular: integer closed forms + S_Q=1/2 + wigner_3j_half arbitration
+Rovibrational Control Tests: 10 / 10 PASSED.
+SUCCESS: Laser rovibrational control test fully PASSED (100%).
+============================================================
+
+>> test_interpolation (737 ms)
+==================================================
+     GeneralModule Unit Tests: Interpolation      
+==================================================
+ [PASS]         Spline node value reconstruction
+ [PASS] Spline interior interpolation error < 1e
+ [PASS]     Spline first derivative error < 5e-3
+ [PASS]                    Natural BC y''(0) = 0
+ [PASS]                   Natural BC y''(pi) = 0
+ [PASS] Short-range repulsive extrapolation V(0.
+ [PASS]    Long-range asymptotic V(4.0) -> V_inf
+--------------------------------------------------
+Interpolation Tests:  7 /  7 PASSED.
+SUCCESS: All interpolation tests passed.
+
+>> test_photofragment_flux (645 ms)
+==================================================
+ GeneralModule Unit Tests: Photofragment & Flux   
+==================================================
+ [PASS]               Autocorrelation C(0) = 1.0
+ [PASS] Absorption spectrum resonance peak at om
+ [PASS]     KER kinetic energy peak at 0.08 a.u.
+ [PASS]               Branching ratios sum = 1.0
+ [PASS]         Channel 1 branching ratio = 0.75
+ [PASS]         Channel 2 branching ratio = 0.25
+--------------------------------------------------
+Photofragment & Flux Tests:  6 /  6 PASSED.
+SUCCESS: All photofragment & flux tests passed.
+
+>> test_open_quantum_opt (989 ms)
+==================================================
+ GeneralModule Unit Tests: Open Quantum & OCT     
+==================================================
+ [PASS]                    Pure state purity = 1.0
+ [PASS]       Pure state von Neumann entropy = 0.0
+ [PASS]           2-level mixed state purity = 0.5
+ [PASS]        2-level mixed state entropy = ln(2)
+ [PASS]           Decay conservation Tr(rho) = 1.0
+ [PASS]  Decayed into ground state rho(1,1) > 0.99
+ [PASS] Dephasing preserves populations rho(1,1)=0
+ [PASS] Coherence decayed by pure dephasing (< 0.0
+ [PASS]            Krotov OCT final fidelity > 90%
+ [PASS]             Krotov actual iterations <= 25
+ [PASS] Steady state augmented solve = closed form
+ [PASS]                   Steady state trace = 1.0
+ [PASS] Damping-basis eigen-relation L R = lambda 
+ [PASS]                          lambda_2 = -Gamma
+ [PASS]               Re lambda_3 = -(Gamma/2+2gp)
+ [PASS]                       Im lambda_3 = -delta
+ [PASS]     Spectral reconstruction vs RK4 (t=0.7)
+ [PASS]          Spectral reconstruction coherence
+ [PASS]             Reconstruction preserves trace
+ [PASS] Driven steady state = saturation closed fo
+ [PASS]                 Driven rho_ee = s/(2(1+s))
+ [PASS]  Mollow spectrum normalization = rho_ee^ss
+ [PASS] Mollow triplet: central + 2 sidebands at Â
+ [PASS] Weak drive: single Lorentzian peak (no sid
+ [PASS]        V-system general steady state solve
+ [PASS]         V-system rho_11 = 1 (ground state)
+ [PASS]             V-system rho_22 = 0 (no drive)
+ [PASS]                         V-system trace = 1
+ [PASS]    2-level general rho_ee = gamma_up/Gamma
+ [PASS]          Bell entanglement entropy = ln(2)
+ [PASS]                  Product state entropy = 0
+ [PASS]             Partial trace = diag(0.5, 0.5)
+ [PASS]          X-state partial trace (1,1) = 0.5
+--------------------------------------------------
+Open Quantum & OCT Tests: 33 / 33 PASSED.
+SUCCESS: All open quantum & OCT tests passed.
+
+>> test_ti_scattering (995 ms)
+==================================================
+ GeneralModule Unit Tests: TI Scattering         
+==================================================
+ [PASS] Riccati-Bessel Wronskian =  1.0000000
+ [PASS] Numerov a_s =   2.23951 (Exact:   2.22898
+)
+ [PASS] Log-Der a_s =   2.22846 (Exact:   2.22898
+)
+ [PASS] S-matrix unitarity |S_0| =  1.000000
+ [PASS] Optical theorem: sigma_tot =  108.08181 == sigma_opt =  108.08181
+ [PASS] ERE fit a_s =   2.23951 (Exact:   2.22898
+)
+ [PASS] Van der Waals a_bar =   1.51153, GF a_s =   1.51153
+ [PASS] Shape resonance detected E_R =   0.2931 (Target: 0.30)
+ [PASS] 2-Channel S-matrix unitarity |S11|^2+|S12|^2 =   1.00000, P_12 =   0.00000
+ [PASS] Quantum stats at pi/2: Boson = 4x Dist (  81.002 vs   81.002), Fermion = 0.0
+ [PASS] Transport cross sections: sigma_m =   136.7520, sigma_v =    56.8710
+ [PASS] Low-energy limit sigma(E->0) =   62.9975 (4*pi*a_s^2 =   62.4339
+)
+ [PASS] Diff Legendre A_0 =    8.6004 (sigma_tot/(4*pi) =    8.6009
+)
+ [PASS] 3-Channel CC Log-Der: n_open = 3, Unitarity err =   0.44E-15, P(1->2) =   0.0168
+ [PASS] Feshbach Open-Closed CC: |S11|^2 =   1.00000, a_s(E=0.08) = -18.1036
+ [PASS] Continuous eigenstate u_E(r): Amp =   1.0028 (Exact:   1.0033), delta =  -1.5909
+ [PASS] Segmented Numerov ( 3 sectors, N=  854) a_s =   2.23979 (Exact:   2.22898
+)
+ [PASS] Segmented Wavefunction: Amp =   1.0011 (Exact:   1.0033), |S| =   1.0000
+ [PASS] Segmented CC Log-Der: n_open =  3, Unitarity err =   0.00E+00, P(1->2) =   0.0380
+ [PASS] Square-well tan(delta) vs closed form, E index  1 (Numerov O(dx) edge error documented)
+ [PASS] Square-well tan(delta) vs closed form, E index  2 (Numerov O(dx) edge error documented)
+ [PASS] Square-well tan(delta) vs closed form, E index  3 (Numerov O(dx) edge error documented)
+ [PASS] Square-well tan(delta) vs closed form, E index  4 (Numerov O(dx) edge error documented)
+ [PASS] Square-well tan(delta) vs closed form, E index  5 (Numerov O(dx) edge error documented)
+ [PASS] Levinson: n_b = 1 node-counted; delta(0) + n_b pi = pi within k*a correction
+ [PASS] scattering length from numerov: 1.024E+01
+ [PASS] Wigner low-energy limit tau*k = -2 m a_s (all grid points)
+--------------------------------------------------
+TI Scattering Tests: 27 / 27 PASSED.
+SUCCESS: All time-independent scattering tests passed.
+
+>> test_td_scattering (554 ms)
+==================================================
+ GeneralModule Unit Tests: TD Scattering         
+==================================================
+ [PASS] Gaussian norm =  1.000000, g(k) norm =  1.000000
+ [PASS] Free wavepacket centroid <x>(t) =  -6.0000 (Exact:  -6.0000
+)
+ [PASS] TD transmission probability T(E0) =   0.13346
+ [PASS] TD S-matrix |S(E0)| =   0.7422, delta(E0) =  -0.6478
+ [PASS] Moller projection: T =   0.5938, R =   0.2561, Sum =   0.8498
+ [PASS] Wavepacket Wigner delay tau_W(E0) =    0.1572 a.u.
+ [PASS] Multichannel S-matrix |S11|^2 =   0.0854, |S12|^2 =   0.0463
+ [PASS] 2D TD Differential cross section max dsigma/dtheta =   4.26296
+ [PASS] TD spectral projection |psi_E(0)| =   0.3614 (Exact:   0.3642
+)
+--------------------------------------------------
+TD Scattering Tests:  9 /  9 PASSED.
+SUCCESS: All time-dependent scattering tests passed.
+
+>> test_field_scattering (990 ms)
+ ================================================================
+     TEST SUITE: Field Scattering & Multi-Basis Coupled Channels 
+ ================================================================
+ 
+ --- 1. Testing Half-Integer Angular Momentum Algebra ---
+  [PASS] CG <1/2, 1/2; 1/2, -1/2 | 1, 0>
+  [PASS] CG <1/2, 1/2; 1/2, -1/2 | 0, 0>
+  [PASS] Wigner 3j (1/2, 1/2, 1; 1/2, -1/2, 0)
+  [PASS] Wigner 6j {1/2, 1/2, 1; 1/2, 1/2, 0} = 0.5
+  [PASS] Wigner 9j with zero element = -1/18
+ 
+ --- 2. Testing Breit-Rabi Zeeman-Hyperfine Spectrum (Rb87) ---
+  [PASS] Rb87 preset has s=1/2, i=3/2
+  [PASS] Rb87 has 8 Zeeman states (s=1/2, i=3/2)
+  [PASS] Zero-field hyperfine splitting = 6.83468 GHz
+  [PASS] Rb87 |F=2, mF=1> Breit-Rabi exact match
+  [PASS] Rb87 |F=1, mF=1> Breit-Rabi exact match
+ 
+ --- 3. Testing Four Representation Bases & Unitary Transformations ---
+  [PASS] Channels constructed successfully (n_ch > 0)
+  [PASS] Unitary: U(f <- unc) * U^T = I
+  [PASS] Unitary: U((S,I)F <- unc) * U^T = I
+  [PASS] Unitary: U(dress <- unc) * U^T = I
+  [PASS] Chain rule: U(f <- spin) == U(f<-unc) * U(spin<-unc)^T
+ 
+ --- 4. Testing Spin Exchange Operator s1 . s2 Properties ---
+  [PASS] s1 . s2 is strictly diagonal in Total Spin Basis
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+  [PASS] s1 . s2 eigenvalue for channel
+ 
+ --- 5. Testing Magnetic Feshbach Resonance Fit ---
+  [PASS] Fitted Resonance Position B0 ~ 80 G
+  [PASS] Fitted Resonance Width Delta_B ~ 5 G
+  [PASS] Fitted Background Length a_bg ~ 100 a0
+ 
+ --- 6. Testing Heteronuclear Ultracold Scattering (40K + 87Rb) ---
+  [PASS] 40K has s=1/2, i=4
+  [PASS] 87Rb has s=1/2, i=3/2
+  [PASS] 6Li has s=1/2, i=1
+  [PASS] 40K-87Rb reduced mass ~ 27.38 amu
+  [PASS] 6Li-87Rb reduced mass ~ 5.63 amu
+  [PASS] 40K+87Rb 2*M_tot=-7 subspace dimension = 12 across all bases
+  [PASS] Heteronuclear 40K-87Rb U(f <- unc) unitary
+  [PASS] Heteronuclear 40K-87Rb U(spin <- unc) unitary
+  [PASS] Heteronuclear 40K-87Rb U(dress <- unc) unitary at 540 G
+  [PASS] Heteronuclear chain rule U(f <- spin) matches direct
+  [PASS] Heteronuclear s1 . s2 strictly diagonal in Total Spin
+ 
+ ================================================================
+ Field Scattering Test Results:  42/ 42 PASSED
+ ================================================================
+
+>> test_dipolar_scattering (428 ms)
+ ==================================================
+    GeneralModule Unit Tests: Dipolar Scattering   
+ ==================================================
+ [PASS] Spatial C_20 <0,0|0,0> = 0
+ [PASS] Spatial parity forbidden <1,0|C_20|0,0> = 0
+ [PASS] Spatial C_20 <2,0|0,0> = 1/sqrt(5)
+ [PASS] Spatial C_21 <2,1|0,0> = 1/sqrt(5)
+ [PASS] Spin tensor S=0 singlet = 0
+ [PASS] Spin tensor <1,0|T^(2)_0|1,0>
+ [PASS] Spin tensor Delta_M_S = -1 transition non-zero
+ [PASS] Total MDDI s-d coupling (M_tot conserved)
+ [PASS] Total MDDI projection violation = 0
+ [PASS] Dipolar relaxation calculation status = 0
+ [PASS] Zeeman energy released > 0
+ [PASS] Exit momentum k_f > k_i
+ [PASS] Relaxation rate K_rel > 0
+ [PASS] Thermal dipolar relaxation rate > 0
+ [PASS] Zero-field induced dipole = 0
+ [PASS] Weak-field induced dipole 0 < d_ind < d_0
+ [PASS] Strong-field induced dipole saturation (> 0.7 d_0)
+ [PASS] Dipole length scale a_d > 10 a_0
+ [PASS] Dipolar potential matrix assembly status = 0
+ [PASS] Dipolar potential matrix symmetry V_12 == V_21
+ [PASS] Non-zero s-d dipole coupling V_12
+ --------------------------------------------------
+Dipolar Scattering Tests:  21 /  21 PASSED.
+ SUCCESS: All dipolar scattering tests passed.
+
+>> test_photoassociation (499 ms)
+ ==================================================
+    GeneralModule Unit Tests: Photoassociation     
+ ==================================================
+ [PASS] Free-bound FC overlap status = 0
+ [PASS] Free-bound FC overlap density > 0
+ [PASS] FC density is square of overlap integral
+ [PASS] Stimulated width > 0
+ [PASS] Stimulated width linearly scales with intensity (x2)
+ [PASS] Resonance PA cross section status = 0
+ [PASS] Resonant PA cross section > 1e-3 a_0^2
+ [PASS] Resonant rate coefficient K_PA > 0
+ [PASS] Off-resonant cross section strongly attenuated (< 1e-4)
+ [PASS] Thermal PA rate coefficient status = 0
+ [PASS] Thermal PA rate coefficient > 0
+ [PASS] PA spectrum scan status = 0
+ [PASS] PA resonance peak centered near zero detuning
+ [PASS] Two-photon Raman Rabi frequency
+ --------------------------------------------------
+Photoassociation Tests:  14 /  14 PASSED.
+ SUCCESS: All photoassociation tests passed.
+
+>> test_three_body_recombination (401 ms)
+ ==================================================
+   GeneralModule Unit Tests: Three-Body & Efimov   
+ ==================================================
+  [PASS] Identical boson s_0 =     1.006237825102781       (Exact: 1.00624)
+  [PASS] Discrete scale factor lambda =     22.69438259536669       ~ 22.694
+  [PASS] Heteronuclear root solved: s0(40/87)=   0.6531693315365925      
+ , s0(6/87)=    1.634537052701903     
+  [PASS] Light-heavy mass ratio enhances Efimov attraction:  
+    1.634537052701903       >    0.6531693315365925     
+  [PASS] K_3(a > 0) status = 0
+  [PASS] K_3(a=500 a0) =    1.6168467417752898E-060  cm^6/s > 0
+  [PASS] Efimov interference minimum detected at a =     4538.876519073338     
+  [PASS] K_3(a < 0) =    1.1239121150498139E-060  cm^6/s > 0
+  [PASS] Efimov resonance pole detected at a =    -100.0000000000000     
+  [PASS] Efimov resonance enhancement: K_3,peak / K_3,bg =  
+    8.227507708315173       > 3
+  [PASS] Zero scattering length safely returns zero loss
+  [PASS] Unitary finite-T loss K_3(1 uK) =    2.1897321660713004E-160  cm^6/s
+  [PASS] Exact T^(-2) power-law scaling confirmed: K_3(1uK)/K_3(2uK) =  
+    4.000000000000000       ~ 4.0
+  [PASS] Efimov spectrum scan executed successfully across 5 points
+ --------------------------------------------------
+ Three-Body & Efimov Tests:            14  /            14  PASSED.
+ SUCCESS: All three-body recombination tests passed.
+
+>> test_confined_scattering (713 ms)
+ ==================================================
+   GeneralModule Unit Tests: Confined & CIR        
+ ==================================================
+  [PASS] 1D Waveguide initialized successfully
+  [PASS] Transverse oscillator length a_perp =     1288.228295392714       a0
+  [PASS] CIR resonance pole ratio a_CIR / a_perp =    0.9684280111901626      
+  (Exact: 0.96843)
+  [PASS] Weak interaction matches 2*a_s / (mu*a_perp^2) within 2%
+  [PASS] CIR resonance correctly identified and enters Tonks-Girardeau
+  [PASS] Confinement-induced dimer bound state E_b =   -5.1955896693506625E-013
+   a.u. < 0
+  [PASS] Dilute 1D gas enters Tonks-Girardeau regime: gamma_LL =  
+    2620.357056405689       > 10
+  [PASS] Anisotropic CIR poles split: a_CIR,x =     1061.741428583180      
+ , a_CIR,y =     1504.052945336425     
+  [PASS] Stiffer axis x has smaller CIR pole:     1061.741428583180       <  
+    1504.052945336425     
+  [PASS] Quasi-2D planar trap initialized: a_z =     910.9149633885753       a0
+  [PASS] Quasi-2D scattering length a_2D =    2.0982722453282178E-002  a0 > 0
+  [PASS] Quasi-2D total cross section sigma_2D =     362.2720117926741       a0
+ --------------------------------------------------
+ Confined & CIR Tests:            12  /            12  PASSED.
+ SUCCESS: All confined quantum scattering tests passed.
+
+>> test_autoionization_fano (655 ms)
+ ==================================================
+  GeneralModule Unit Tests: Autoionization & Fano  
+ ==================================================
+  [PASS] Anti-resonance zero cross section at E =     1.900000000000000      
+  a.u. (Exact: 0.0)
+  [PASS] Resonance maximum cross section =     50.00000000000000       (Exact: 
+     50.00000000000000      )
+  [PASS] Autoionization lifetime tau_au =     100.0000000000000      
+  a.u. (Exact: 100.0)
+  [PASS] Autoionization lifetime tau_fs =     2.418884326585700      
+  fs ~ 2.419 fs
+  [PASS] Fano q-parameter =     2.000000000000000       (Exact: 2.0)
+  [PASS] CCR resonance solved: E_R =     1.501309594101179      , Gamma =  
+   6.4159302669287710E-003
+  [PASS] Positive autoionization width and physical lifetime tau =  
+    3.770122532431436       fs
+  [PASS] Time-domain survival probability P(tau) = 1/e =  
+   0.3678794411714423     
+  [PASS] Autoionization electron emission flux J(tau) =  
+   7.3575888234288468E-003  > 0
+  [PASS] Fano spectrum scanned: E_min =     1.900000000000000      , E_max =  
+    2.025000000000000     
+ --------------------------------------------------
+ Autoionization & Fano Tests:            10  /            10  PASSED.
+ SUCCESS: All autoionization tests passed.
+
+>> test_crossed_field_scattering (519 ms)
+ ==================================================
+  GeneralModule Unit Tests: Crossed Fields Dynamics
+ ==================================================
+  [PASS] Crossed field configuration initialized successfully
+  [PASS] Parallel fields: Transverse coupling strictly zero (< 1e-14)
+  [PASS] Tilted fields (45 deg): Transverse coupling active =  
+   1.5058955288655890E-008
+  [PASS] Crossed field states diagonalized: Hilbert dim =            18
+  [PASS] Eigenenergies sorted: E_0 =   -1.6729327619588623E-007 , E_1 =  
+  -1.2470011858711200E-007
+  [PASS] Ground state Stark orientation <cos(theta)> =  
+   0.5443597057394519     
+  [PASS] Tilt angle scan from 0 to 90 deg executed smoothly
+ --------------------------------------------------
+ Crossed Fields Tests:             7  /             7  PASSED.
+ SUCCESS: All crossed field dynamics tests passed.
+
+>> test_triatomic_geometry (1020 ms)
+ ==================================================
+  GeneralModule Unit Tests: Triatomic & PES       
+ ==================================================
+  [PASS] Jacobi <-> Internuclear round-trip transformation exact (< 1e-11)
+  [PASS] Collinear internuclear distance matches exact geometry: r12 =  
+    2.800000000000000     
+  [PASS] LEPS asymptotic potential matches isolated H2 well depth =  
+  -0.1743999998537004     
+  [PASS] LEPS reactive barrier exists: V_saddle =   -0.1536660667957098      
+  > V_asympt =   -0.1743999998537004     
+  [PASS] Conical intersection degeneracy exact: gap =  
+    0.000000000000000     
+  [PASS] Linear cone splitting around CI: gap =    0.1600000000000001     
+  [PASS] Geometric Berry phase around CI =     3.141592653589793      
+  (Exact: pi =     3.141592653589793      )
+  [PASS] LEPS analytic gradient vs FD at point             1
+  [PASS] LEPS analytic gradient vs FD at point             2
+  [PASS] LEPS analytic gradient vs FD at point             3
+  [PASS] IRC branch reaches the H2 asymptote: V_end =  
+  -0.1743999227098701       after s =     9.539999999999841     
+  [PASS] IRC energy decreases monotonically (max step rise =  
+    0.000000000000000      )
+  [PASS] IRC branches are mirror images (symmetric H3)
+  [PASS] G-metric vs unweighted paths deviate: max =     7.506337031282563     
+   a0
+ --------------------------------------------------
+ Triatomic & PES Tests:            14  /            14  PASSED.
+ SUCCESS: All triatomic geometry and PES tests passed.
+
+>> test_spinor_bec (718 ms)
+ ==================================================
+  GeneralModule Unit Tests: Spinor BEC Dynamics    
+ ==================================================
+  [PASS] 87Rb correctly identified as Ferromagnetic (c_2 < 0): c_2 =  
+  -3.6977478269967259E-005  a.u.
+  [PASS] 23Na correctly identified as Antiferromagnetic/Polar (c_2 > 0): c_2 = 
+    4.4958642058050529E-004  a.u.
+  [PASS] Quadratic Zeeman shift scales exactly as B^2: q(2G)/q(1G) =  
+    4.000000000000000       ~ 4.0
+  [PASS] Total spinor norm strictly conserved: Norm =  
+    1.000000000000000       (Err < 1e-12)
+  [PASS] Magnetization m_z strictly conserved: m_z =     0.000000000000000     
+   (Err < 1e-12)
+  [PASS] Spin mixing dynamics active: P_+1 grew from 0.01 to  
+   1.0000000000000004E-002
+ --------------------------------------------------
+ Spinor BEC Tests:             6  /             6  PASSED.
+ SUCCESS: All spinor BEC dynamics tests passed.
+
+>> test_hyperspherical_reactive (508 ms)
+ ==================================================
+  GeneralModule Unit Tests: Hyperspherical Reactive
+ ==================================================
+  [PASS] H + H2 skew angle beta = 60.000 deg (Exact: 60 deg)
+  [PASS] Delves scaling factor d = (4/3)^(1/4) =     1.074569931823542     
+  [PASS] Jacobi <-> Delves hyperspherical roundtrip exact (< 1e-12)
+  [PASS] Quantum transmission at barrier peak P(V_b) = 0.50000 (Exact)
+  [PASS] Tunneling decay (P_low =    3.4873301946947056E-006 
+ ) & over-barrier (P_high =    0.9999965126698053      )
+  [PASS] Cumulative reaction probability monotonic: N(E1) =  
+   4.3921794865183099E-002  < N(E2) =     14.30483071967891     
+  [PASS] Thermal reaction rate scales with T: k(300K) =  
+   1.5603545876511451E-020  < k(500K) =    1.7871120735222075E-018  cm^3/s
+  [PASS] TST rate with Wigner tunneling evaluated successfully: k_TST =  
+   4.5344026374660425E-017
+ --------------------------------------------------
+ Hyperspherical Reactive Tests:             8  /             8  PASSED.
+ SUCCESS: All hyperspherical reactive scattering tests passed.
+
+>> test_dipolar_droplets_lhy (437 ms)
+ ==================================================
+  GeneralModule Unit Tests: Dipolar Droplets & LHY 
+ ==================================================
+  [PASS] 162Dy dipole length a_dd =     129.1596144552803      
+  a0 (Exp: ~131 a0)
+  [PASS] Droplet regime active for a_s = 70 a0: epsilon_dd =  
+    1.845137349361147     
+  [PASS] Dilute gas regime for a_s = 250 a0: epsilon_dd =  
+   0.5166384578211211       < 1
+  [PASS] Non-dipolar limit Q_5(0) = 1.00000 (Exact LHY)
+  [PASS] Dipolar quantum fluctuation enhancement: Q_5(eps) =  
+    2.006267814094047       > 1.0
+  [PASS] Self-bound droplet equilibrium density n_0 =  
+   6.6943619890242216E+016  cm^-3
+  [PASS] Self-bound negative chemical potential: mu_0 =  
+  -4.1640670144291855E-012  a.u. < 0
+  [PASS] Critical droplet atom number N_crit =     19.99863037919653     
+  [PASS] Droplet bound state energy density E/V =   -4.1307632221622819E-020 
+  a.u. < 0
+ --------------------------------------------------
+ Dipolar Droplets & LHY Tests:             9  /             9  PASSED.
+ SUCCESS: All dipolar quantum droplet tests passed.
+
+>> test_strong_field_nsdi (572 ms)
+ ==================================================
+  GeneralModule Unit Tests: Strong-Field NSDI      
+ ==================================================
+  [PASS] Laser params: F0 =    7.5491102008291941E-002  a.u., Up =  
+   0.4392180399284344       a.u.
+  [PASS] Helium target initialized: Ip1 =    0.9035555843328292      
+  a.u., gamma =     1.014197077117010     
+  [PASS] ADK tunneling: w(Ip1) =    1.2000500724916623E-008  >> w(Ip2) =  
+   4.4470890217452363E-029 , w(0) = 0
+  [PASS] Corkum recollision cutoff: E_rec =     3.167637972412246      
+  Up (Theory: 3.173 Up), phi_r =     4.449543671679392     
+  [PASS] Lotz threshold: sigma(E < Ip2) = 0, sigma(3.0 a.u. > 2.0 a.u.) =  
+   6.7577518018027402E-002
+  [PASS] Drift momenta correlated in same hemisphere: pz1 =  
+  -0.6525402787012191      , pz2 =   -0.6525402787012191     
+  [PASS] 2D momentum correlation coefficient C_corr =  
+   0.8287609742670641       > 0.3 (COLTRIMS signature)
+  [PASS] Knee structure verified: At 1e14 W/cm2, Y_NSDI / Y_SDI =  
+    75166186352955.88       >> 1
+ --------------------------------------------------
+ Strong-Field NSDI Tests:             8  /             8  PASSED.
+ SUCCESS: All strong-field NSDI tests passed.
+
+>> test_feshbach_bound_states (420 ms)
+ ==================================================
+  GeneralModule Unit Tests: Feshbach Resonances    
+ ==================================================
+  [PASS] 6Li broad resonance confirmed: s_res =     51.37514342609938      
+  >> 1 (open-channel dominated)
+  [PASS] 87Rb narrow resonance: s_res =    0.1268855059024584      
+  < 0.5 (closed-channel)
+  [PASS] Scattering length zero crossing at B =     569.8799999999999      
+  G: a(B) =   -3.1197266991966899E-013  a0
+  [PASS] 6Li dimer binding energy: E_coupled =    9.0340193401484915E-013 
+  a.u. ~ E_univ =    9.0345423554914559E-013
+  [PASS] Closed channel fraction: Z(6Li, 830G) =    3.4696726941563227E-006 
+  << 1, Z(87Rb, 1000G) =    0.7238171415998462       > 0.7
+  [PASS] OFR on-resonance: Re(a) = a_bg =     100.0000000000000      
+  a0, peak K2 =    4.8592395645409266E-011  cm^3/s
+  [PASS] OFR detuned: Re(a) =     150.0000000000000      
+  a0 > a_bg, reduced loss K2 =    2.4296197822704633E-011
+ --------------------------------------------------
+ Feshbach Resonances Tests:             7  /             7  PASSED.
+ SUCCESS: All Feshbach resonance tests passed.
+
+>> test_attosecond_transient_absorption (506 ms)
+ ==================================================
+  GeneralModule Unit Tests: ATAS & Autoionization  
+ ==================================================
+  [PASS] Helium 2s2p benchmark initialized: E0 =     60.15000000000000      
+  eV, Gamma =    3.6999999999999998E-002
+  [PASS] Dynamic Fano q: q(0) =    -2.800000000000000      , dressed q(pi/2) = 
+   -0.4736842105263158     
+  [PASS] Light-Induced State (LIS) energy: E_LIS =     60.05000000000000      
+  eV
+  [PASS] Quantum beat period for Delta E = 1 eV: T_beat =  
+    4.135667696923821       fs (Theory: ~4.14 fs)
+  [PASS] ATAS delay asymmetry verified: Delta OD(-30fs) =  
+   7.5875522074796645E-003  < Delta OD(0fs) =   -0.1344472410951283     
+ --------------------------------------------------
+ ATAS Tests:             5  /             5  PASSED.
+ SUCCESS: All ATAS and autoionization tests passed.
+
+>> test_bicircular_pecd (640 ms)
+ ==================================================
+  GeneralModule Unit Tests: Bicircular PECD        
+ ==================================================
+  [PASS] Dynamical symmetry folds verified: Counter-rotating C            3 
+ , Co-rotating C            1
+  [PASS] Bicircular field evaluated at t=0: Ex =    9.1125821153454606E-002 
+  a.u., Ay =    0.6053946429339586       a.u.
+  [PASS] Chirality pseudoscalar invariant verified:
+         chi(R) =     124.7076581449591      , chi(S) =  
+   -124.7076581449591      , chi(Achiral) =    -0.000000000000000     
+  [PASS] Enantiomeric PECD asymmetry inversion verified:
+         beta1(R) =    9.5745368614258378E-002  -> G_PECD(R) =  
+   4.7872684307129189E-002
+         beta1(S) =   -9.5745368614258378E-002  -> G_PECD(S) =  
+  -4.7872684307129189E-002
+  [PASS] 2D PAD forward-backward difference verified:
+         I(theta=0) =    0.1034507130097320       > I(theta=pi) =  
+   8.7535218700542441E-002
+ --------------------------------------------------
+ Bicircular PECD Tests:             5  /             5  PASSED.
+ SUCCESS: All bicircular PECD tests passed.
+
+>> test_ultracold_reaction_shielding (812 ms)
+ ==================================================
+  GeneralModule Unit Tests: Ultracold Shielding    
+ ==================================================
+  [PASS] Polar molecule presets initialized: KRb mass =  
+    126.8700000000000       amu, NaRb dipole =     3.300000000000000      
+  Debye
+  [PASS] Microwave shielding barrier verified: R_barrier =  
+    355.0049138708901       a0, V_barrier =     160.5023705477675       uK
+  [PASS] WKB quantum tunneling suppression verified: T_tunnel =  
+   3.6883780971984538E-008
+  [PASS] Shielded scattering rates verified:
+         K2_el   =    5.7291281761495124E-011  cm^3/s
+         K2_inel =    3.6883780971984536E-018  cm^3/s
+         gamma   =     15532919.95877844      
+  (Evaporative cooling criterion > 100 met!)
+  [PASS] Detuning scan completed: Delta = [    5.000000000000000      ,  
+    25.00000000000000      ] MHz, all gamma > 10
+ --------------------------------------------------
+ Ultracold Shielding Tests:             5  /             5  PASSED.
+ SUCCESS: All ultracold reaction shielding tests passed.
+
+>> test_rydberg_blockade (802 ms)
+ ==================================================
+  GeneralModule Unit Tests: Rydberg Blockade       
+ ==================================================
+  [PASS] 87Rb 70S initialized: C6/h =     862000.0000000000      
+  MHz*um^6, lifetime =     150.0000000000000       us
+  [PASS] Rydberg blockade radius verified: R_b =     8.691196019537202      
+  um (Expected ~8.67 um)
+  [PASS] Two-atom blockade dynamics verified:
+         Max |rr> double excitation =    1.4292052443470254E-006  (suppressed!)
+         Max single excitation W-state =    0.9980217005408615     
+         Probability norm error =    4.4408920985006262E-016
+  [PASS] Staggered Z2 order parameter verified: O_Z2(|rgrg>) =  
+  -0.5000000000000000     
+  [PASS] Quantum many-body scar oscillations verified: range = [ 
+  -0.4962661536432247      ,    0.5000000000000000      ]
+ --------------------------------------------------
+ Rydberg Blockade Tests:             5  /             5  PASSED.
+ SUCCESS: All Rydberg blockade tests passed.
+
+>> test_surface_scattering (782 ms)
+ ==================================================
+  GeneralModule Unit Tests: Surface Scattering     
+ ==================================================
+  [PASS] Surface lattice & Morse potential initialized: b1 =  
+    1.170745942408452       a.u., Bound states n_bound =             3
+  [PASS] Specular (0,0) channel open: kz =     2.508763804552019       a.u.
+  [PASS] HCS Eikonal diffraction unitarity verified: Sum P_G =  
+   0.9999999999999999     
+         Specular (0,0) intensity P_00 =    0.9379302607497372     
+  [PASS] SAR Fano profile evaluated: Delta E =     21.21833990597355      
+  meV, Fano ratio =    0.4040479706498601     
+  [PASS] Debye-Waller thermal attenuation verified:
+         DW(T=100K) =    0.9667310347130494       > DW(T=600K) =  
+   0.8162702439378204     
+ --------------------------------------------------
+ Surface Scattering Tests:             5  /             5  PASSED.
+ SUCCESS: All surface scattering tests passed.
+
+>> test_surface_reaction_er (779 ms)
+ ==================================================
+  GeneralModule Unit Tests: Surface ER Reaction    
+ ==================================================
+  [PASS] H+H/Cu(111) initialized: D_mol =     4.750000000000000      
+  eV, D_chem =     2.450000000000000       eV, Exothermicity Delta E =  
+    2.300000000000000       eV
+  [PASS] 2D Reactive PES verified: V_react =   -6.1010145615036926E-002 
+  eV, V_prod =    -2.389585014460384       eV
+  [PASS] Energy partitioning verified: E_avail =     2.400000000000000       eV
+         E_vib =     1.200000000000000       eV (~50%), E_trans =  
+   0.8400000000000000       eV (~35%)
+  [PASS] Vibrational population inversion confirmed:
+         P(v=0) =    0.2065063711105500      , P(v=1) =  
+   0.3257565226636708      , P(v=2) =    0.2569347170434718      
+  (Inverted peak!)
+  [PASS] ER cross section & rate constant verified:
+         sigma_ER(E=0.15 eV) =    0.3300000000000000       Angstrom^2
+         k_ER(T=300 K)       =    1.1785498808002666E-012  cm^3/s
+ --------------------------------------------------
+ Surface ER Reaction Tests:             5  /             5  PASSED.
+ SUCCESS: All surface ER reaction tests passed.
+
+>> test_surface_electronic_friction (482 ms)
+ ==================================================
+  GeneralModule Unit Tests: Electronic Friction   
+ ==================================================
+  [PASS] Au(111) initialized: E_F =     5.530000000000000      
+  eV, Peak friction eta0 =    1.1999999999999999E-003  a.u.
+  [PASS] Friction profile verified: eta(z=1 Bohr) =    1.1999999999999999E-003 
+  a.u., eta(z=8 Bohr) =    9.4183689757311789E-007  a.u. (decayed!)
+  [PASS] Conservative Morse force verified: F(ze) =     0.000000000000000      
+ , F(repulsive wall) =    2.3646890537253908E-002  a.u.
+  [PASS] GLE trajectory & EHP dissipation verified:
+         E_incident =    0.5000000000000000       eV
+         E_lost     =    9.6488555943481318E-008 
+  eV (dissipated to electron-hole pairs)
+         E_final    =    0.4999999035114441       eV, Turnaround =  
+    3.460288054686495       A
+  [PASS] Molecular vibrational relaxation rate verified: Gamma_vib =  
+   5.9088539836327366E-004  ps^-1
+ --------------------------------------------------
+ Electronic Friction Tests:             5  /             5  PASSED.
+ SUCCESS: All surface electronic friction tests passed.
+
+>> test_grazing_fast_atom_diffraction (575 ms)
+ ==================================================
+  GeneralModule Unit Tests: GIFAD & Rainbow Scatt  
+ ==================================================
+  [PASS] Fast-channeling decoupling verified:
+         E_tot = 1.0 keV, E_perp =    0.3045864904521349       eV
+         Transverse de Broglie wavelength lambda_perp =  
+   0.2601566143322009       A
+  [PASS] Classical surface rainbow angle verified: theta_R =  
+    6.312364222968756       deg
+  [PASS] Sub-picometer corrugation reconstruction accurate:
+         zeta_input =    5.0000000000000003E-002  A, zeta_recon =  
+   5.0000000000000003E-002  A
+  [PASS] GIFAD diffraction spectrum unitarity & symmetry verified:
+         Sum I(m) =     1.000000000000000      , Max |I(+m) - I(-m)| =  
+    0.000000000000000     
+  [PASS] Fast-atom grazing energy scaling verified:
+         E_perp(3keV, 1.5deg) =     2.055697868139189      
+  eV > E_perp(1keV, 1.0deg) =    0.3045864904521349       eV
+         lambda_perp(high) =    0.1001406826764170      
+  A < lambda_perp(low) =    0.2601566143322009       A
+ --------------------------------------------------
+ GIFAD Tests:             5  /             5  PASSED.
+ SUCCESS: All GIFAD tests passed.
+
+>> test_ion_atom_scattering (645 ms)
+==================================================
+  GeneralModule Unit Tests: Ion-Atom Scattering   
+==================================================
+ [PASS] Yb+/6Li scale parameters: R* =   1864.5 a0, E* =   4.2879E-06 K
+ [PASS] Langevin scaling verified: b_c(E) =     134.60 a0, b_c(16E) =      67.30 a0
+ [PASS] Langevin reaction rate coefficient: K_L =     4.7910E-09 cm^3/s
+ [PASS] Ultracold s-wave phase shift: delta_MERE =   0.001162 rad, delta_num =   0.155275 rad
+ [PASS] RF micromotion heating: T_limit =   1.0006E-06 K, dE/dt =   5.4977E-08 K/s
+--------------------------------------------------
+ Ion-Atom Tests:  5 /  5 PASSED.
+ SUCCESS: All cold ion-atom scattering tests passed.
+
+>> test_surface_hopping_fssh (551 ms)
+==================================================
+  GeneralModule Unit Tests: Surface Hopping FSSH  
+==================================================
+ [PASS] Tully SAC avoided crossing gap =   0.0100 a.u., Peak NACV d12 =   1.6000 a.u.^-1
+ [PASS] FSSH trajectory initialized on lower surface with unitary state norm
+ [PASS] Nuclear energy conserved: E_init =   9.0003E-02 a.u., E_final =   9.0010E-02 a.u.
+ [PASS] Tully SAC ensemble branching: T1 =  0.500, T2 =  0.500, Unitarity Sum =  1.000
+ [PASS] Ehrenfest mean-field norm conserved: |c1|^2 + |c2|^2 = 1.00000000
+--------------------------------------------------
+ [PASS] LAC closed-form NACV at x =-2.100
+ [PASS] LAC closed-form NACV at x =-1.400
+ [PASS] LAC closed-form NACV at x =-0.700
+ [PASS] LAC closed-form NACV at x = 0.000
+ [PASS] LAC closed-form NACV at x = 0.700
+ [PASS] LAC closed-form NACV at x = 1.400
+ [PASS] LAC closed-form NACV at x = 2.100
+ [PASS] LAC NACV integral = -pi/2:-1.561E+00
+ [PASS] LAC adiabatic gap = 2*sqrt((a x/2)^2 + c^2)
+ Surface Hopping Tests: 14 / 14 PASSED.
+ SUCCESS: All surface hopping FSSH tests passed.
+
+>> test_molecular_alignment (488 ms)
+==================================================
+  GeneralModule Unit Tests: Molecular Alignment   
+==================================================
+ [PASS] N2 molecule initialized: T_rev =   8.347 ps
+ [PASS] Matrix elements verified: <0|cos^2|0> =  0.33333, <2|cos^2|0> =  0.29814
+ [PASS] Laser alignment transient: Peak <cos^2> =   0.7471, Initial =   0.3333
+ [PASS] Optical centrifuge accelerated to extreme superrotor state J =  32 hbar
+ [PASS] Centrifugal bond-breaking verified: E_rot(J=200) =    9.959 eV > D_e
+--------------------------------------------------
+ Molecular Alignment Tests:  5 /  5 PASSED.
+ SUCCESS: All molecular alignment & superrotor tests passed.
+
+>> test_optical_lattice_hubbard (684 ms)
+==================================================
+  GeneralModule Unit Tests: Optical Lattice & BH  
+==================================================
+ [PASS] 87Rb lattice initialized: E_R/h = 2027.82 Hz, E_R/kB =   97.3 nK
+ [PASS] Free particle band limits: E0(q=0) =  0.000 E_R, E0(q=1) =  1.000 E_R
+ [PASS] Superfluid vs Mott regimes: (U/J)_s=4 =   1.21, (U/J)_s=16 =  27.66
+ [PASS] Band gap opening: Gap(s=4) =   4.37 E_R, Gap(s=16) =   7.03 E_R
+ [PASS] Gravitational Bloch oscillations: T_B =  0.880 ms, P_LZ =  1.805E-35
+--------------------------------------------------
+ Optical Lattice Tests:  5 /  5 PASSED.
+ SUCCESS: All optical lattice & Bose-Hubbard tests passed.
+
+>> test_reaction_path_hamiltonian (621 ms)
+==================================================
+  GeneralModule Unit Tests: RPH & Variational TST 
+==================================================
+ [PASS] RPH path initialized: V_barrier =  0.420 eV, imag freq =  1500.0 cm^-1
+ [PASS] Conventional TST rate at 300K: k_TST =   5.4780E+05 s^-1
+ [PASS] Variational CVT bound verified: k_CVT =   5.4780E+05 s^-1 at s* =  0.000 a0*amu^1/2
+ [PASS] Quantum tunneling factor at 300K: kappa(300K) =   3.60
+ [PASS] Classical high-temperature limit: kappa(1500K) =  1.092 (near classical 1.0)
+--------------------------------------------------
+ RPH & VTST Tests:  5 /  5 PASSED.
+ SUCCESS: All Reaction Path Hamiltonian & VTST tests passed.
+
+>> test_relativistic_atomic (700 ms)
+==========================================================
+  GeneralModule Unit Tests: Relativistic Atomic & Dirac   
+==========================================================
+ [PASS] Dirac Hydrogen 1s1/2 ground state energy:  -13.6059 eV (Sommerfeld exact)
+ [PASS] Fine structure splitting 2p3/2 - 2p1/2:   4.5284E-05 eV ( 0.3652 cm^-1)
+ [PASS] Model potential asymptotics: V(0.01) =   -5393.1 a.u., V(50.0) =  -0.0200 a.u.
+ [PASS] Core polarization shifts: mu(bare) =  0.0000 -> mu(pol) =  3.0206
+ [PASS] Relativistic E1 oscillator strength: f(1s1/2 -> 2p3/2) =  0.1800 (emission f = 0.0)
+==========================================================
+  Test Results:  5 /  5 passed.
+==========================================================
+
+>> test_resonant_xray_scattering (646 ms)
+==========================================================
+  GeneralModule Unit Tests: RIXS & Core-Level Spectroscopy 
+==========================================================
+ [PASS] XAS resonance at 931.5 eV verified: peak =   0.796 vs wings ~  0.053
+ [PASS] Resonant Kramers-Heisenberg enhancement:   1.434E+01 /   8.425E-03 =   1702.6x
+ [PASS] Inelastic dd-loss peak localized at Omega =   1.80 eV (peak =  14.344)
+ [PASS] 2D RIXS intensity map verified: max peak at (w1=931.5, loss=1.8) =  14.344 a.u.
+ [PASS] Huang-Rhys phonon progression: I_0 =  7.894E+00, I_1 =  1.044E-01, I_2 =  2.485E-03
+==========================================================
+  Test Results:  5 /  5 passed.
+==========================================================
+
+>> test_penning_associative_ionization (643 ms)
+ ==========================================================
+   GeneralModule Unit Tests: Penning & Associative Ioniz   
+ ==========================================================
+  [PASS] He*(2^3S) + Ar benchmark initialized: E_exc = 19.82 eV, Excess =  
+    4.060000000000000       eV
+  [PASS] Autoionization width verified: Gamma(2.5A) =  
+   6.7771126251116393E-002  eV, Gamma(6.0A) =    4.6920089763882530E-005  eV
+  [PASS] Classical trajectory: b = 2.0 A, R_turn =     3.049423254677095      
+  A, P_ion =    0.9695162294724965      , P_AI =    0.8730118419142180     
+  [PASS] Cross sections verified: sigma_tot =     60.01093585310021      
+  A^2, AI Branching =     61.63025596899006      %, k_tot =  
+   9.7727532301511882E-010  cm^3/s
+  [PASS] PIES electron peak localized at E_e =     4.234693877551020      
+  eV (E_excess = 4.06 eV), beta_loss =     2.631419632251140       A
+ ==========================================================
+  Test Results:  5 /  5 passed.
+ ==========================================================
+
+>> test_coulomb_threebody (4486 ms)
+==========================================================
+     GeneralModule Unit Tests: Coulomb Three-Body         
+==========================================================
+ [PASS] Pekeris transform roundtrip: r = (  2.1500  2.0000  1.0500 )
+ [PASS] Pekeris volume element consistent:    36.1200
+ [PASS] Analytical Gamma integral matches GL quadrature: rel_err =  7.698E-15
+ [PASS] He ground state converged to Pekeris value: E =   -2.903724058  err =  3.19E-07
+ [PASS] He-like ion Z=10 matches exact: E =   -93.906785  err =  2.11E-05
+ [PASS] Hylleraas basis indexing complete: n_basis =   35
+==========================================================
+  Coulomb Three-Body Tests:  6 /  6 passed.
+==========================================================
+
+>> test_qct_dynamics (590 ms)
+==========================================================
+       GeneralModule Unit Tests: QCT Dynamics             
+==========================================================
+ [PASS] LEPS analytical forces match numerical gradient: max_diff =  2.347E-11
+ [PASS] Trajectory energy conserved: dE =  4.494E-06, dP =  1.243E-14
+ [PASS] Product dissociation correctly identified: E_int =    -0.1744 a.u.
+ [PASS] QCT Monte Carlo cross section formula: sigma =   7.0686 +/-   1.2243
+ [PASS] QCT ensemble run: n_rxn =   1, sigma =   0.9425 +/-   0.9266
+==========================================================
+  QCT Dynamics Tests:  5 /  5 passed.
+==========================================================
+
+>> test_sop_hamiltonian (1690 ms)
+==========================================================
+       GeneralModule Unit Tests: SOP Hamiltonian          
+       device path: OpenACC GPU (auto offload above   2048 points)
+==========================================================
+ [PASS] 3D SOP Hamiltonian successfully allocated
+ [PASS] Matrix-free SOP action matches dense Kronecker product: rel_err =  6.826E-16
+ [PASS] Operator linearity strictly satisfied: max_diff =  4.441E-16
+ [PASS] 3D SOP Hamiltonian successfully deallocated
+ [PASS] forced-device vs forced-host (gpu path active =  T) : rel err =  4.128E-16
+ [PASS] forced-host vs naive sequential reference : rel err =  2.784E-16
+ [PASS] forced-device vs naive sequential reference : rel err =  3.775E-16
+==========================================================
+  SOP Hamiltonian Tests:  7 /  7 passed.
+==========================================================
+
+>> test_grid_hamiltonian_3d (42941 ms)
+==========================================================
+       GeneralModule Unit Tests: Grid Hamiltonian 3D    
+       device path: OpenACC GPU (forced use_gpu=.true. runs device code)
+==========================================================
+ [PASS] init: grid sizes, SOP term count (0 terms -> one zero-coefficient term)
+ [PASS] H = 0 (freshly initialised): y = 0 exactly (host)
+ [PASS] H = 0: y = 0 exactly (use_gpu=.true.)
+ [PASS] reference Hamiltonian is real symmetric (Lanczos precondition)
+ [PASS]  0.267E-15  apply (t1+t2+t3+V+SOP) vs dense Kronecker (host)
+ [PASS]  0.299E-15  apply vs dense Kronecker (use_gpu=.true.)
+ [PASS]  0.351E-15  apply: forced-device path vs host path
+ [PASS] linearity: H(x + y) = Hx + Hy
+ [PASS]  0.942E-16  term 1 alone vs dense (host)
+ [PASS]  0.488E-16  term 1 alone vs dense (use_gpu=.true.)
+ [PASS]  0.675E-16  term 2 alone vs dense (host)
+ [PASS]  0.675E-16  term 2 alone vs dense (use_gpu=.true.)
+ [PASS]  0.892E-16  term 3 alone vs dense (host)
+ [PASS]  0.892E-16  term 3 alone vs dense (use_gpu=.true.)
+ [PASS]  0.000E+00  term 4 alone vs dense (host)
+ [PASS]  0.000E+00  term 4 alone vs dense (use_gpu=.true.)
+ [PASS]  0.438E-15  term 5 alone vs dense (host)
+ [PASS]  0.602E-15  term 5 alone vs dense (use_gpu=.true.)
+ [PASS]  0.000E+00  SOP-only Hamiltonian equals sop_apply_3d (host)
+ [PASS]  0.163E-14  Krylov step (m=30) vs library krylov_propagate_step on dense H (host)
+ [PASS] status OK, m_used = 24 (library: 24)
+ [PASS] norm conservation (host Krylov step)
+ [PASS]  0.226E-14  Krylov step vs library dense reference (use_gpu=.true.)
+ [PASS] cuBLAS path not applicable here (no device or no cuBLAS); gemm calls +0
+ [PASS]  0.419E-14  propagate(7 steps) equals 7 single steps (host)
+ [PASS]  0.168E-12  propagate(7 steps) vs library dense reference (host)
+ [PASS] dense diagonalisation of the reference H (exact propagator available)
+ [PASS]  0.494E-12  propagate(7 steps, m=12) vs EXACT dense matrix exponential (host)
+ [PASS]  0.494E-12  propagate(7 steps, m=12) vs EXACT dense matrix exponential (use_gpu=.true.)
+ [PASS]  0.168E-12  propagate(7 steps) vs library dense reference (use_gpu=.true.)
+ [PASS] error estimate decreases with m: err(4) =  0.970E+00  err(12) =  0.721E-04
+ [PASS]  0.765E-16  H = 0: propagation is the identity (host)
+ [PASS]  0.992E-16  H = 0: propagation is the identity (use_gpu=.true.) [device path active]   
+ [PASS]  0.589E-15  separable H, 3 product eigenstates: analytic phases (host)
+ [PASS] invariant subspace found: m_used = 3  err_est =  0.101E-15
+ [PASS]  0.558E-15  separable H, analytic phases (use_gpu=.true.) [device path active]   
+ [PASS] single eigenstate: <psi|psi(t)> = exp(-i E dt) (cos, sin) =   0.6216, -0.7833
+ [PASS] stiff grid, m = 5: propagation is deliberately UNCONVERGED (err_est =  2.54E+02)
+ [PASS] ... yet the norm is conserved over 50 steps: drift =  1.78E-15 (host)
+ [PASS] ... yet the norm is conserved over 50 steps: drift =  0.00E+00 (use_gpu=.true. [device path active]   )
+ [info] same unconverged regime through the library split real/imag propagator: norm drift =  4.57E-01
+ [PASS] m_krylov = 0 -> GRID3D_ERR_KRYLOV
+ [PASS] m_krylov > MAX_KRYLOV -> GRID3D_ERR_KRYLOV
+ [PASS] invalid m: psi untouched (also on the device dispatch)
+ [PASS] n_steps = 0: no-op, stat OK
+----------------------------------------------------------
+ Total tests: 44  Passed: 44 / 44
+ ALL TESTS PASSED
+
+>> test_tensor_train (436 ms)
+==========================================================
+       GeneralModule Unit Tests: Tensor Train (TT/MPS)    
+==========================================================
+ [PASS] 3D Tensor Train cores successfully allocated
+ [PASS] TT cores contracted into dense tensor
+ [PASS] Fast TT inner product matches dense Frobenius dot: diff =  2.072E-15
+ [PASS] TT Frobenius norm matches dense tensor norm: diff =  2.284E-16
+ [PASS] TT tensors successfully deallocated
+==========================================================
+  Tensor Train Tests:  5 /  5 passed.
+==========================================================
+
+>> test_sparse_grid (347 ms)
+==========================================================
+       GeneralModule Unit Tests: Sparse Grid (Smolyak)    
+==========================================================
+ [PASS] 1D Clenshaw-Curtis weights sum to 2.0:  2.00000
+ [PASS] 1D CC monomial x^2 quadrature error:  1.110E-16
+ [PASS] 2D Smolyak grid level 4 built with   13 sparse nodes
+ [PASS] 2D Smolyak weights sum to 4.0:  4.00000
+ [PASS] 2D Smolyak integration of cos(x)*cos(y) matches analytical: err =  6.501E-03
+ [PASS] 2D Smolyak grid successfully deallocated
+==========================================================
+  Sparse Grid Tests:  6 /  6 passed.
+==========================================================
+
+>> test_watson_rotor (615 ms)
+ ================================================================
+     TEST SUITE: Watson Rotor (Asymmetric Top, Polyatomic Step 1)
+ ================================================================
+ 
+ --- 1. Prolate limit (B = C): E = B J(J+1) + (A-B) K^2 ---
+  J = 0  max deviation =   0.00E+00  exact=T
+  [PASS] Prolate limit spectrum, J
+  J = 1  max deviation =   0.00E+00  exact=T
+  [PASS] Prolate limit spectrum, J
+  J = 2  max deviation =   1.42E-14  exact=T
+  [PASS] Prolate limit spectrum, J
+  J = 3  max deviation =   2.84E-14  exact=T
+  [PASS] Prolate limit spectrum, J
+  J = 4  max deviation =   0.00E+00  exact=T
+  [PASS] Prolate limit spectrum, J
+ 
+ --- 2. Oblate limit (A = B): E = A J(J+1) - (A-C) K_c^2 ---
+  J = 0  max deviation =   0.00E+00  exact=T
+  [PASS] Oblate limit spectrum, J
+  J = 1  max deviation =   7.11E-15  exact=T
+  [PASS] Oblate limit spectrum, J
+  J = 2  max deviation =   4.26E-14  exact=T
+  [PASS] Oblate limit spectrum, J
+  J = 3  max deviation =   1.14E-13  exact=T
+  [PASS] Oblate limit spectrum, J
+  J = 4  max deviation =   1.71E-13  exact=T
+  [PASS] Oblate limit spectrum, J
+ 
+ --- 3. Spherical limit (A = B = C): E = A J(J+1) ---
+  J = 1  spherical degeneracy exact: T
+  [PASS] Spherical limit spectrum, J
+  J = 2  spherical degeneracy exact: T
+  [PASS] Spherical limit spectrum, J
+  J = 3  spherical degeneracy exact: T
+  [PASS] Spherical limit spectrum, J
+  J = 4  spherical degeneracy exact: T
+  [PASS] Spherical limit spectrum, J
+ 
+ --- 4. Trace rule: sum E = (2J+1) J(J+1) (A+B+C)/3 ---
+  J = 1  sum(E)=  103.08000000  target=  103.08000000  ok=T
+  [PASS] Trace rule, J
+  J = 2  sum(E)=  515.40000000  target=  515.40000000  ok=T
+  [PASS] Trace rule, J
+  J = 3  sum(E)= 1443.12000000  target= 1443.12000000  ok=T
+  [PASS] Trace rule, J
+  J = 4  sum(E)= 3092.40000000  target= 3092.40000000  ok=T
+  [PASS] Trace rule, J
+  J = 5  sum(E)= 5669.40000000  target= 5669.40000000  ok=T
+  [PASS] Trace rule, J
+  J = 6  sum(E)= 9380.28000000  target= 9380.28000000  ok=T
+  [PASS] Trace rule, J
+  J = 7  sum(E)=14431.20000000  target=14431.20000000  ok=T
+  [PASS] Trace rule, J
+  J = 8  sum(E)=21028.32000000  target=21028.32000000  ok=T
+  [PASS] Trace rule, J
+ 
+ --- 5. H2O rotational constants from geometry ---
+  principal moments (amu A^2):    0.6145    1.1549    1.7694
+  rotational constants (cm^-1):   27.4350   14.5964    9.5274
+  center of mass:  0.000000  0.065569  0.000000
+  [PASS] H2O geometry conversion succeeded
+  [PASS] Perpendicular axis theorem
+  [PASS] H2O A constant vs experiment (1%)
+  [PASS] H2O B constant vs experiment (1%)
+  [PASS] H2O C constant vs experiment (1%)
+  [PASS] J=1 triplet is split (asymmetric)
+ 
+ --- 6. Centrifugal distortion (A reduction diagonal quartics) ---
+  [PASS] CD zero-regression vs rigid, J
+  J = 0  zero-distortion regression: T
+  [PASS] CD zero-regression vs rigid, J
+  J = 1  zero-distortion regression: T
+  [PASS] CD zero-regression vs rigid, J
+  J = 2  zero-distortion regression: T
+  [PASS] CD zero-regression vs rigid, J
+  J = 3  zero-distortion regression: T
+  [PASS] CD zero-regression vs rigid, J
+  J = 4  zero-distortion regression: T
+  [PASS] CD zero-regression vs rigid, J
+  J = 5  zero-distortion regression: T
+  [PASS] Spherical top + D_J analytic (J=6 lowest)
+  [PASS] Trace rule with quartics, J
+  [PASS] H2 WDC diatomic limit (K=0 slot, J=5)
+ 
+ --- 7. Watson d1/d2 off-diagonal quartics (trace theorem) ---
+  [PASS] trace theorem, sum(E) d1/d2-independent, J
+  [PASS] trace theorem, sum(E) d1/d2-independent, J
+  [PASS] trace theorem, sum(E) d1/d2-independent, J
+  [PASS] trace theorem, sum(E) d1/d2-independent, J
+  [PASS] trace theorem, sum(E) d1/d2-independent, J
+  [PASS] trace theorem, sum(E) d1/d2-independent, J
+  [PASS] trace theorem, d2-only
+  [PASS] d1=d2=0 regression vs diagonal-only version
+  [PASS] near-degenerate +/-K pair shifts are first order in d1
+ 
+ ================================================================
+ Watson Rotor Test Results:  46/ 46 PASSED
+ ================================================================
+
+>> test_polyatomic_vib (12053 ms)
+ ================================================================
+    TEST SUITE: Polyatomic N-Mode Vibrations (Multi-Atomic Step 3)
+ ================================================================
+ 
+ --- 1. Separable harmonic limit (lam = 0) ---
+  [PASS] 3-mode DVR solve succeeded
+  [PASS] 3-mode ZPE = sum w/2 (analytic)
+  [PASS] First excited quantum = min(w) (sorted spectrum)
+  [PASS] Second excited = mode-2 quantum (sorted)
+  [PASS] ZPE grid-converged (10 -> 12 pts)
+ 
+ --- 2. Two-mode bilinear coupling vs analytic normal modes ---
+  analytic normal freqs:  0.086761  0.327066
+  [PASS] 2-mode coupled DVR solve succeeded
+  [PASS] Coupled ZPE = (Om_lo + Om_hi)/2
+  [PASS] First excited = Om_lo (normal mode)
+  [PASS] Level at Om_hi present in spectrum
+ 
+ --- 3. Degenerate rotation invariance (w1 = w2) ---
+  [PASS] Degenerate coupled ZPE
+  [PASS] Normal-frequency splitting (analytic)
+ 
+ --- 4. Grid convergence of the coupled ZPE ---
+  [PASS] Coupled ZPE grid-converged
+ 
+ --- 5. Morse anharmonic force field (exact spectrum) ---
+  [PASS] 1-mode Morse DVR solve succeeded
+  [PASS] Morse G(0) vs exact spectrum
+  [PASS] Morse G(1) vs exact spectrum
+  [PASS] Morse G(2) vs exact (near-dissociation tail)
+  [PASS] bound-level count = morse_bound_count
+  [PASS] anharmonic red shift (E1-E0 < w0)
+  [PASS] spacing contraction (E2-E1 < E1-E0)
+  [PASS] 2-mode separable Morse ZPE = G1(0)+G2(0)
+  [PASS] first excited = softest single quantum (sorted)
+  [PASS] mode-2 quantum above mode-1 (deep well)
+  [PASS] separable Morse ZPE grid-converged
+ 
+ --- 6. Coriolis vibrational angular momentum (degenerate pair) ---
+  [PASS] coriolis g=0 solve succeeded
+  [PASS] g=0 ZPE = harmonic product ZPE
+  [PASS] g=0 first excited = harmonic product
+  [PASS] doubled-real spectrum exactly pairwise degenerate
+  [PASS] ZPE g-independent (l=0 unshifted)
+  [PASS] ZPE = omega (2-mode DVR accuracy)
+  [PASS] v=1 doublet lower = 2w - g
+  [PASS] v=1 doublet upper = 2w + g
+  [PASS] v=2 Delta lower = 3w - 2g
+  [PASS] v=2 Sigma = 3w
+ 
+ --- 7. General force field (cubic + quartic tensors) ---
+  [PASS] zero-tensor ZPE = harmonic product
+  [PASS] quartic PT v=0
+  [PASS] quartic PT v=1
+  [PASS] quartic PT v=2
+  [PASS] cubic first-order shift zero (parity, O(c^2) remainder)
+  [PASS] separable FF ZPE = E1(0)+E2(0)
+  [PASS] separable FF first excited = min combo
+  [PASS] FF ZPE grid-converged (30->34)
+ 
+ --- 8. Vibration-rotation Coriolis (symmetric top, AÂ± ladder) ---
+  [PASS] rotor-Coriolis solve succeeded
+  [PASS] ZPE zeta-independent (spurious-folding sentinel)
+  [PASS] doubled-real spectrum pairwise degenerate
+  [PASS] (v0,K0) = w + 2B
+  [PASS] (v0,K+-1) = w + 2B + (A-B)
+  [PASS] (v1,K0) = 2w + 2B (unshifted)
+  [PASS] A- ladder level = 2w+2B+(A-B)-2Az
+  [PASS] A+ ladder level = 2w+2B+(A-B)+2Az
+ 
+ ================================================================
+ Polyatomic Vibration Test Results:  49/ 49 PASSED
+ ================================================================
+
+>> test_krylov_propagator (1003 ms)
+============================================================
+     GeneralModule: Krylov (Lanczos) Propagator Test      
+============================================================
+ [PASS] HO coherent state: min fidelity vs closed form =  1.0000E+00
+ [PASS] HO <x>(t) vs closed form: max dev =  1.0880E-14
+ [PASS] two-level invariant subspace: m_eff = 2, beta_3 =  0.00E+00
+ [PASS] Rabi P_e(t) vs closed form: max err =  1.4766E-14
+ [PASS] Lanczos orthonormal basis + T = V^T H V:   3.33E-16 /  2.22E-16
+ [PASS] norm conservation over 2000 steps: drift =  2.6812E-13
+ [PASS] a-posteriori err estimate tracks true error; drops =4/4, err(4) =  2.50E-01 err(20) =  3.82E-07
+ [PASS] Krylov vs Chebyshev cross-validation: 1 - F = -6.6613E-16
+Krylov Propagator Tests:  8 /  8 PASSED.
+SUCCESS: Krylov propagator test fully PASSED (100%).
+============================================================
+
+>> test_hermitian_eig (757 ms)
+============================================================
+    GeneralModule: Complex Hermitian Eigen Solver Test    
+============================================================
+ [PASS] Pauli + analytic 2x2 Hermitian: max err =  2.2204E-16
+ [PASS] real-embedding consistency: dE =  3.3307E-16 1-|<v_r|v_c>| =  4.4409E-16
+ [PASS] 8x8 Hermitian: resid =  7.807E-15 orth =  4.441E-16 |dTr| =  1.044E-14 |dDet| =  3.575E-15
+ [PASS] Peierls ring closed-form spectrum: err =  9.9920E-16  complex-coupling 2-level:   5.5511E-17
+ [PASS] fully-degenerate ring (N=12) regression: res/orth =  1.95E-15 /  2.22E-16
+ [PASS] degeneracies (5-fold / 2-fold) + phase convention:   0.0000E+00 /  8.8818E-16
+ [PASS] orthonormality in a 5-fold degenerate subspace:   0.0000E+00
+Hermitian Eigen Tests:  7 /  7 PASSED.
+SUCCESS: Hermitian eigen solver test fully PASSED (100%).
+============================================================
+
+>> test_interp_2d (575 ms)
+============================================================
+       GeneralModule: 2D Bicubic Spline (PES) Test        
+============================================================
+ [PASS] bilinear exact reconstruction: err =  2.2204E-16  node exactness:   0.0000E+00
+ [PASS] smooth function interior convergence: min ratio =   73.14  err(n=9) =  2.74E-04
+ [PASS] symmetry + analytic gradient:   1.11E-16 /  1.45E-10 vs FD /  7.14E-06
+ [PASS] H3 LEPS PES interpolation (16x16): max err =  2.53E-05  saddle region:   1.06E-06
+ [PASS] LEPS symmetry V(r1,r2) = V(r2,r1) preserved:   5.5511E-17
+2D Spline Tests:  5 /  5 PASSED.
+SUCCESS: 2D bicubic spline test fully PASSED (100%).
+============================================================
+
+>> test_interp_3d (735 ms)
+============================================================
+     GeneralModule: 3D Tricubic Spline (3D PES) Test      
+============================================================
+ [PASS] trilinear exact reconstruction: err =  1.3878E-16  node exactness:   0.0000E+00
+ [PASS] smooth function interior convergence (9->17): ratio =  371.41  err(n=9) =  2.56E-04
+ [PASS] permutation symmetry + gradient:   1.94E-16 /  7.56E-11 then   2.88E-04
+ [PASS] LEPS 3D permutation symmetry preserved:   1.3878E-17
+ [PASS] H3 LEPS 3D PES (16^3, reaction region): err =  5.93E-04  saddle:   6.79E-06
+ [PASS] LEPS 3D grid refinement 16^3 -> 31^3: err =  8.15E-05  ratio =  7.28
+3D Spline Tests:  6 /  6 PASSED.
+SUCCESS: 3D tricubic spline test fully PASSED (100%).
+============================================================
+
+>> test_json_io (541 ms)
+============================================================
+          GeneralModule: JSON Record Writer Test          
+============================================================
+ [PASS] canonical document byte-identical to fixture (   861 chars)
+ [PASS] string escaping: quote/backslash/tab/backspace
+ [PASS] numeric round-trip lossless (6/6 bitwise, incl. 1e-300 / 1e308)
+ [PASS] empty containers inline + 5-level nesting indentation
+JSON Writer Tests:  4 /  4 PASSED.
+SUCCESS: JSON writer test fully PASSED (100%).
+============================================================
+
+>> test_linalg_decomp (751 ms)
+==================================================================
+     GeneralModule: Cholesky / QR / SVD Decomposition Test      
+==================================================================
+ [PASS] Cholesky: non-SPD detection (indefinite 2x2)
+ [PASS] Cholesky: recon err =  8.88E-16  analytic 2x2 =  0.00E+00  solve =  4.44E-16
+ [PASS] QR: reconstruction/orthogonality:   2.78E-16 /  6.66E-16
+ [PASS] ill-conditioned LSQ (Hilbert cond~1e10): QR err =  1.11E-08 vs normal-eq =  3.17E+00  ratio =   2.87E+08
+ [PASS] SVD: recon/orth/U,V + sigma^2 = eig(A^T A):   1.11E-15 /  3.21E-16 /  6.95E-15
+ [PASS] rank-deficient spectrum: sigma =  4.98E+00  2.78E+00  2.39E-16
+ [PASS] pseudoinverse LSQ (rank 3/6): normal-eq check =  5.44E-15  null-space projection =  6.66E-16  resid =  4.70E-01
+Decomposition Tests:  7 /  7 PASSED.
+SUCCESS: Cholesky / QR / SVD test fully PASSED (100%).
+============================================================
+
+>> test_fft2d (1865 ms)
+==========================================================
+       GeneralModule Unit Tests: 2D FFT                  
+       backend: cuFFT (nvfortran + OpenACC, NVIDIA device visible)
+==========================================================
+ [PASS] GPU build: direct cuFFT call returns GPUFFT_OK
+ [PASS] forward vs fft_1d reference,   16 x  32 : rel err =  0.000E+00
+ [PASS] forward vs fft_1d reference,   32 x  32 : rel err =  0.000E+00
+ [PASS] forward vs fft_1d reference,   48 x  80 : rel err =  0.000E+00
+ [PASS] forward vs fft_1d reference,  100 x  64 : rel err =  0.000E+00
+ [PASS] forward vs fft_1d reference,  256 x 256 : rel err =  7.016E-16
+ [PASS] forward vs fft_1d reference,    5 x   7 : rel err =  0.000E+00
+ [PASS] Parseval (forward, unnormalized) over all shapes : max rel dev =  4.005E-15
+ [PASS] roundtrip forward+inverse over all shapes : max rel err =  1.934E-14
+ [PASS] analytic single spectral peak at (k1+1, k2+1), leakage =  1.194E-14
+ [PASS] strided (non-contiguous) actual argument handled : rel err =  0.000E+00
+ [PASS] large fft_1d single tone + Parseval, n =  8192 : peak dev =  0.000E+00  leakage =  5.996E-15
+ [PASS] fft_1d above threshold dispatches to cuFFT (transform counted), n =  8192
+==========================================================
+  2D FFT Tests: 13 / 13 passed.
+==========================================================
+
+>> test_suzuki4 (840 ms)
+============================================================
+      GeneralModule: 4th-order Suzuki Splitting Test      
+============================================================
+ [PASS] HO <x>(T): Suzuki/Yoshida/Strang =  3.82E-13 /  2.12E-09 /  8.50E-06
+ [info] error table (dt, Strang, Suzuki, Yoshida):
+          0.1995   6.281E-03   1.393E-06   9.933E-05
+          0.0997   1.570E-03   8.710E-08   6.200E-06
+          0.0501   3.956E-04   5.532E-09   3.936E-07
+          0.0250   9.852E-05   3.430E-10   2.440E-08
+ [info] fitted slopes: Strang, Suzuki =   2.00   3.99
+ [info] fitted slope: Yoshida =   4.00
+ [PASS] slopes Strang/Suzuki/Yoshida = 2.00 / 3.99 / 4.00  errs@dt_max =  6.28E-03  1.39E-06
+ [PASS] equal-cost: Suzuki = 8.71E-08  vs 5xStrang = 6.28E-05  norm =  1.00E+00
+Suzuki4 Tests:  3 /  3 PASSED.
+SUCCESS: Suzuki 4th-order splitting test fully PASSED (100%).
+============================================================
+
+>> test_adaptive_step (2156 ms)
+==================================================================
+      GeneralModule: Adaptive Time-Step Split Propagation       
+==================================================================
+ [PASS] tolerance tracking: global errors =  5.28E-05  1.32E-06  3.34E-08  8.35E-10
+ [PASS] adaptive step count reasonable: n_steps =   577  rejects =   1
+ [PASS] Morse efficiency: err_ad =  2.61E-06 vs fixed =  2.01E-06  n_adaptive =  2135 (cost ratio  0.00
+)
+Adaptive Step Tests:  3 /  3 PASSED.
+SUCCESS: adaptive time-step test fully PASSED (100%).
+============================================================
+
+>> test_toml_io (594 ms)
+============================================================
+          GeneralModule: TOML Record Writer Test          
+============================================================
+ [PASS] canonical document byte-identical to fixture (   686 chars)
+ [PASS] string escaping: quote/backslash/tab/backspace
+ [PASS] numeric round-trip lossless (6/6 bitwise, incl. 1e-300 / 1e308)
+ [PASS] TOML structure: empty arrays + [[array tables]] + dotted section
+TOML Writer Tests:  4 /  4 PASSED.
+SUCCESS: TOML writer test fully PASSED (100%).
+============================================================
+
+>> test_parallel_scattering (684 ms)
+================================================================
+     GeneralModule: Parallel Scattering Energy Scan Test      
+================================================================
+ [PASS] parallel s-wave scan vs closed form (mod-pi distance): max err =  2.05E-03
+ [PASS] sigma(E) scan consistent: err =  0.00E+00  sigma_max =  1.48E+03
+ [PASS] serial vs parallel bitwise identical (threads =  1)
+ [PASS] sigma(E) scan serial vs parallel bitwise identical
+Parallel Scattering Tests:  4 /  4 PASSED.
+SUCCESS: parallel scattering test fully PASSED (100%).
+============================================================
+
+>> test_sparse_eig (929 ms)
+==================================================================
+    GeneralModule: Restarted Lanczos Sparse Eigenvalues Test    
+==================================================================
+ [PASS] diagonal exact extremes:   8.88E-15 /  3.18E-12  matvecs =   720  res = 5.26E-11
+ [PASS] dense cross-check (n=200, k=3):   8.88E-15 /  1.33E-14  matvecs =   120
+ [PASS] tolerance-driven stopping (tight/loose matvecs):     50 /    50  res_tight = 7.79E-16
+ [PASS] clustered hard case converges with m: err(40/120) =  3.60E-05 /  2.79E-06  lambda1 =  3.93E-05
+ [PASS] block-degenerate extremes:  -1.0000  1.0000  5.0000  3.0000  matvecs =  360
+Sparse Eigen Tests:  5 /  5 PASSED.
+SUCCESS: restarted Lanczos test fully PASSED (100%).
+============================================================
+
+>> test_hermite_dvr (767 ms)
+================================================================
+       GeneralModule: Hermite DVR (Harmonic Basis) Test       
+================================================================
+ [PASS] Gauss-Hermite moments + node orthogonality:  4.16E-12 /  1.01E-13
+ [PASS] HO exact levels via ladder kinetic: err =  3.0920E-14
+ [PASS] quartic oscillator: E0 =  6.02E-01  N-doubling drift =  4.77E-15  vs FGH =   2.36E-12
+Hermite DVR Tests:  3 /  3 PASSED.
+SUCCESS: Hermite DVR test fully PASSED (100%).
+============================================================
+
+>> test_arnoldi (1055 ms)
+======================================================================
+     GeneralModule: Non-symmetric Arnoldi / Complex Schur Test      
+======================================================================
+ [PASS] Schur invariants T=Z^dag HZ / unitary:  5.42E-15 /  3.11E-15
+ [PASS] normal similarity exact spectrum:  1.68E-14  H=Q^dag AQ =  1.78E-15
+ [PASS] selection semantics LR/SR/LI vs dense:  1.07E-14 /  1.91E-14
+ [PASS] CAP complex symmetric: err =  7.48E-13  res = 7.78E-11  mv restart/single =  600/   60
+Arnoldi Tests:  4 /  4 PASSED.
+SUCCESS: non-symmetric Arnoldi test fully PASSED (100%).
+============================================================
+
+>> test_quantum_hardware (3891 ms)
+====================================================================
+      GeneralModule: Penning Ionization on a Quantum Circuit      
+====================================================================
+ [PASS] dilation postselection identity: p_ion(1 step) =  9.89E-07
+ [PASS] dt convergence (200 -> 400 steps):  1.65E-06 ->  5.51E-07  P_ref =  9.91E-01
+ [PASS] quantum vs classical P_ion: 9.97E-01 vs 1.00E+00
+  [qhw] C(Te) =   0.999802 -0.016230
+ [PASS] resources: qubits = 7  + ancilla 2  grid**  steps100
+ [PASS] device-resident vs host path agree: rel diff = 1.47E-13  (GPU path active: T)  P_surv = 8.53E-01
+ [PASS] device path really executed: cuFFT transforms during run = 240  (expected 240)
+ [PASS] forced-device at small N = 256  returns stat =  0  and matches host: rel diff = 8.61E-15
+Quantum Hardware Tests:  7 /  7 PASSED.
+SUCCESS: quantum-hardware Penning test fully PASSED (100%).
+============================================================
+
+================================================================
+       ALL UNIT TESTS PASSED SUCCESSFULLY! (100% Pass)          
+================================================================

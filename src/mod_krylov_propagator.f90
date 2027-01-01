@@ -23,6 +23,7 @@ module mod_krylov_propagator
     public :: lanczos_tridiag
     public :: krylov_propagate_step
     public :: lanczos_extreme_eigenvalues
+    public :: lanczos_exp_coeffs
 
 contains
 
@@ -185,8 +186,7 @@ contains
         real(dp), intent(out) :: err_est
         integer, intent(out) :: m_eff, st_lan, st_diag
 
-        real(dp), allocatable :: alpha(:), beta(:), v_basis(:, :)
-        real(dp), allocatable :: tri(:, :), lam(:), umat(:, :)
+        real(dp), allocatable :: alpha(:), beta(:), v_basis(:, :), umat(:, :)
         complex(dp), allocatable :: coeff(:)
         complex(dp) :: acc
         integer :: i, j
@@ -201,36 +201,14 @@ contains
             return
         end if
 
-        ! 谱分解 T_m = U diag(lam) U^T (tql2):
-        ! exp(-i T dt) e_1 = U [e^{-i lam_j dt} U(1, j)]_j
-        allocate(tri(m_eff, m_eff), lam(m_eff), umat(m_eff, m_eff), coeff(m_eff))
-        tri = 0.0_dp
-        do i = 1, m_eff
-            tri(i, i) = alpha(i)
-            if (i < m_eff) then
-                tri(i, i + 1) = beta(i + 1)
-                tri(i + 1, i) = beta(i + 1)
-            end if
-        end do
-        call diag_symmetric_matrix(m_eff, tri, lam, umat, st_diag)
+        allocate(umat(m_eff, m_eff), coeff(m_eff))
+        call lanczos_exp_coeffs(alpha, beta, m_eff, dt, umat, coeff, err_est, st_diag)
         if (st_diag /= 0) then
             out_c = cmplx(v, 0.0_dp, kind=dp)
             err_est = 0.0_dp
-            deallocate(alpha, beta, v_basis, tri, lam, umat, coeff)
+            deallocate(alpha, beta, v_basis, umat, coeff)
             return
         end if
-
-        do i = 1, m_eff
-            coeff(i) = exp(cmplx(0.0_dp, -lam(i) * dt, kind=dp)) * umat(1, i)
-        end do
-
-        ! 后验误差估计: beta_{m+1} * |[exp(-iT dt)]_{m,1}|
-        acc = cmplx(0.0_dp, 0.0_dp, kind=dp)
-        do i = 1, m_eff
-            acc = acc + umat(m_eff, i) * coeff(i)
-        end do
-        err_est = beta(m_eff + 1) * abs(acc)
-        if (beta(m_eff + 1) <= 0.0_dp) err_est = 0.0_dp
 
         ! Krylov 系数 c = U * coeff, 则 exp(-iT dt) e_1 = c;
         ! out = nrm * V_m * c = nrm * sum_i c_i * v_basis(:, i)
@@ -244,8 +222,66 @@ contains
         end do
         out_c = nrm * out_c
 
-        deallocate(alpha, beta, v_basis, tri, lam, umat, coeff)
+        deallocate(alpha, beta, v_basis, umat, coeff)
     end subroutine lanczos_apply_expm
+
+    !> \brief 短迭代 Lanczos 的后处理: 由三对角 (alpha, beta) 求谱分解与系数
+    !!          coeffs = exp(-i T_m dt) e_1 = U [e^{-i lam_j dt} U(1, j)]_j, 以及后验误差估计
+    !!          beta_{m+1} * |[exp(-i T_m dt)]_{m,1}|。只涉及 m x m 小矩阵, 不触碰 Krylov 基 ——
+    !!          设备驻留的传播器 (mod_grid_hamiltonian_3d) 把基留在设备上, 只调用本例程。
+    !> \param[in]  alpha    三对角对角元 alpha(1:m_eff)
+    !> \param[in]  beta     次对角元 beta(2:m_eff); beta(m_eff+1) 为剩余范数
+    !> \param[in]  dt       时间步长
+    !> \param[out] umat     T_m 的本征向量 (列), (m_eff, m_eff)
+    !> \param[out] coeffs   exp(-i T_m dt) e_1 的坐标 (本征基), (m_eff)
+    !> \param[out] err_est  后验误差估计
+    !> \param[out] stat     0 正常; 对角化失败时非零 (coeffs/err_est 无定义)
+    subroutine lanczos_exp_coeffs(alpha, beta, m_eff, dt, umat, coeffs, err_est, stat)
+        real(dp), intent(in) :: alpha(:), beta(:)
+        integer, intent(in) :: m_eff
+        real(dp), intent(in) :: dt
+        real(dp), intent(out) :: umat(m_eff, m_eff)
+        complex(dp), intent(out) :: coeffs(m_eff)
+        real(dp), intent(out) :: err_est
+        integer, intent(out) :: stat
+
+        real(dp), allocatable :: tri(:, :), lam(:)
+        integer :: i, j
+
+        stat = 0
+        err_est = 0.0_dp
+        umat = 0.0_dp
+        coeffs = cmplx(0.0_dp, 0.0_dp, kind=dp)
+        if (m_eff < 1) then
+            stat = 1
+            return
+        end if
+        allocate(tri(m_eff, m_eff), lam(m_eff))
+        tri = 0.0_dp
+        do i = 1, m_eff
+            tri(i, i) = alpha(i)
+            if (i < m_eff) then
+                tri(i, i + 1) = beta(i + 1)
+                tri(i + 1, i) = beta(i + 1)
+            end if
+        end do
+        ! 谱分解 T_m = U diag(lam) U^T (tql2): exp(-i T dt) e_1 = U [e^{-i lam_j dt} U(1, j)]_j
+        call diag_symmetric_matrix(m_eff, tri, lam, umat, stat)
+        if (stat /= 0) then
+            deallocate(tri, lam)
+            return
+        end if
+        do j = 1, m_eff
+            coeffs(j) = exp(cmplx(0.0_dp, -lam(j) * dt, kind=dp)) * umat(1, j)
+        end do
+        ! 后验误差估计: beta_{m+1} * |[exp(-iT dt)]_{m,1}|
+        if (beta(m_eff + 1) <= 0.0_dp) then
+            err_est = 0.0_dp
+        else
+            err_est = beta(m_eff + 1) * abs(sum(umat(m_eff, 1:m_eff) * coeffs(1:m_eff)))
+        end if
+        deallocate(tri, lam)
+    end subroutine lanczos_exp_coeffs
 
     !> \brief 稀疏/大维实对称矩阵的 k 个极端本征值 (厚重启 Lanczos; §15.10 项)
     !> \details 每次"趟"用已验证的 lanczos_tridiag 构造 m 维 Krylov 空间并

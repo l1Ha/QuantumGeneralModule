@@ -291,6 +291,103 @@ def parse_bench_gpu_log(path: Path) -> dict:
     return out
 
 
+def parse_grid3d_log(path: Path) -> dict:
+    """bench_grid3d: 每个规模三行 (apply / krylov / traj); 返回 {n: row}. CPU 构建里 dev 列是主机路径的重跑。"""
+    rows: dict = {}
+    if not path.is_file():
+        return rows
+    pat_apply = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+apply\s+host\s*({NUM}) ms\s*({NUM}) GF/s \| dev\s*({NUM}) ms\s*({NUM}) GF/s \| reldiff\s*({NUM})")
+    pat_step = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+krylov host\s*({NUM}) ms/step \| dev\s*({NUM}) ms/step \| reldiff\s*({NUM})\s+m_used\s*(\d+)\s+err\s*({NUM})")
+    pat_traj = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+traj\s+host\s*({NUM}) ms \(\s*(\d+) steps\) \| dev\s*({NUM}) ms \(\s*(\d+) steps\) \| reldiff\s*({NUM})\s+normdrift\s*({NUM})\s+sum\s*({NUM})")
+    for ln in path.read_text(errors="replace").splitlines():
+        m = pat_apply.search(ln)
+        if m:
+            rows[int(m.group(1))] = {"n": int(m.group(1)), "points": int(m.group(2)), "apply_host_ms": fnum(m.group(3)),
+                                     "apply_host_gflops": fnum(m.group(4)), "apply_dev_ms": fnum(m.group(5)),
+                                     "apply_dev_gflops": fnum(m.group(6)), "apply_rel_diff_dev_host": fnum(m.group(7))}
+            continue
+        m = pat_step.search(ln)
+        if m and int(m.group(1)) in rows:
+            rows[int(m.group(1))].update({"step_host_ms": fnum(m.group(3)), "step_dev_ms": fnum(m.group(4)),
+                                          "step_rel_diff_dev_host": fnum(m.group(5)), "m_used": int(m.group(6)),
+                                          "err_est_host": fnum(m.group(7))})
+            continue
+        m = pat_traj.search(ln)
+        if m and int(m.group(1)) in rows:
+            rows[int(m.group(1))].update({"traj_host_ms": fnum(m.group(3)), "traj_steps": int(m.group(4)),
+                                          "traj_dev_ms": fnum(m.group(5)), "traj_rel_diff_dev_host": fnum(m.group(6)),
+                                          "traj_norm_drift_host": fnum(m.group(7)), "traj_abs_sum_host": fnum(m.group(8))})
+    return rows
+
+
+def parse_bind_probe(path: Path) -> dict:
+    """benchmarks/omp_bind_probe 的汇总行: 每个线程实际允许运行的 CPU 集合 (sched_getaffinity)。"""
+    rec: dict = {}
+    if not path.is_file():
+        return rec
+    text = path.read_text(errors="replace")
+    m = re.search(r"cpus_online=\s*(\d+)", text)
+    if m:
+        rec["cpus_online"] = int(m.group(1))
+    m = re.search(r"max_threads=\s*(\d+)", text)
+    if m:
+        rec["max_threads"] = int(m.group(1))
+    m = re.search(rf"threads=\s*(\d+)\s+restricted=\s*(\d+)\s+cpus_allowed_per_thread=\s*(\d+)", text)
+    if m:
+        rec["threads"], rec["threads_restricted"], rec["cpus_allowed_per_thread"] = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    m = re.search(rf"first_cpu_range=\s*(\d+)\.\.(\d+)\s+last_cpu_range=\s*(\d+)\.\.(\d+)", text)
+    if m:
+        rec["first_cpu_range"] = [int(m.group(1)), int(m.group(2))]
+        rec["last_cpu_range"] = [int(m.group(3)), int(m.group(4))]
+    rec["built_without_openmp"] = "built without OpenMP" in text
+    return rec
+
+
+def parse_cpu_scaling(res: Path) -> dict:
+    """run_cpu_scaling.sh 的输出目录: 线程数扫描 (pass 1) 与线程放置扫描 (pass 2), 含每次运行前的负载与金丝雀。"""
+    out: dict = {"thread_scaling": [], "placement": [], "bind_probes": []}
+    if not res.is_dir():
+        return out
+    name_re = re.compile(r"(sop|fft)_cpu_(gfortran|nvfortran)_t(\d+)(?:_(none|close|spread))?$")
+    for p in sorted(res.glob("*_cpu_*_t*.log")):
+        m = name_re.match(p.stem)
+        if not m:
+            continue
+        bench, fc, threads, placement = m.group(1), m.group(2), int(m.group(3)), m.group(4)
+        rec: dict = {"benchmark": "sop_apply_3d" if bench == "sop" else "fft",
+                     "compiler": fc, "threads": threads, "placement": placement or "unbound", "log": p.name}
+        st = p.with_suffix(".state")
+        if st.is_file():
+            ms = re.search(r"cpu_state_before:.*?load1=(\S+)", st.read_text(errors="replace"))
+            if ms:
+                rec["load1_before"] = ms.group(1)
+        vals = [fnum(x) for x in re.findall(r"\[canary\] 12\.8 GiB stream:\s*(" + NUM + r") ms", p.read_text(errors="replace"))]
+        if vals:
+            rec["canary_ms_range"] = [min(vals), max(vals)]
+        if bench == "sop":
+            rec["rows"] = [{"points": r["points"], "n": r["n1"], "host_ms": r["host_ms"], "host_gflops": r["host_gflops"]}
+                           for r in parse_sop_log(p)]
+        else:
+            d = parse_fft_log(p)
+            rec["rows"] = [{"kind": "fft_1d", "n": r["n"], "ms_per_call": r["ms_per_call"]} for r in d["fft_1d"]] + \
+                          [{"kind": "fft_2d", "n": r["m"], "ms_per_call": r["ms_per_call"]} for r in d["fft_2d"]]
+        (out["placement"] if placement else out["thread_scaling"]).append(rec)
+    for p in sorted(res.glob("bindprobe_*_t*_*.log")):
+        m = re.match(r"bindprobe_(gfortran|nvfortran)_t(\d+)_(none|close|spread)$", p.stem)
+        if m:
+            out["bind_probes"].append({"compiler": m.group(1), "threads": int(m.group(2)),
+                                       "placement": m.group(3), "log": p.name, **parse_bind_probe(p)})
+    w = res / "window.state"
+    if w.is_file():
+        out["window_state"] = w.read_text(errors="replace").strip()
+    runlog = res / "run.log"
+    if runlog.is_file():
+        ms = re.findall(r"settled after (\d+)s \(load1=(\S+)\)", runlog.read_text(errors="replace"))
+        if ms:
+            out["settled_s"], out["load1_after_settle"] = int(ms[-1][0]), ms[-1][1]
+    return out
+
+
 def parse_regression(path: Path) -> dict:
     text = path.read_bytes().decode("utf-8", errors="replace")
     return {
@@ -321,6 +418,8 @@ def main() -> int:
                     help="可选 JSON: 另一次会话的测量 (如交互式会话的转录数据), 以 session_id 为键并入 additional_sessions")
     ap.add_argument("--status-file", type=Path, default=None,
                     help="可选: 回归驱动写出的 KEY=VALUE 状态文件 (如服务器上的 GM_reg_status.txt, 含 ELAPSED_S), 原样并入 provenance.regression_status")
+    ap.add_argument("--cpu-scaling", type=Path, default=None,
+                    help="可选: benchmarks/run_cpu_scaling.sh 的输出目录 (线程数扫描 + 线程放置 + 绑定探针), 并入 cpu_thread_scaling 节")
     args = ap.parse_args()
 
     res = args.results_dir.resolve()
@@ -361,6 +460,8 @@ def main() -> int:
             "QHW_GPU_MIN_N": {"value": 4096, "meaning": "qhw_complex_potential_circuit uses the device-resident path when N >= value"},
             "GPUFFT_MIN_N1D": {"value": 8192, "meaning": "fft_1d dispatches to cuFFT when n >= value"},
             "GPUFFT_MIN_N2D": {"value": 1024, "meaning": "fft_2d dispatches to cuFFT when n1*n2 >= value"},
+            "GRID3D_GPU_MIN_N": {"value": 2048, "meaning": "grid_h_apply_3d offloads one application when n1*n2*n3 >= value; "
+                                      "the Krylov propagators use the device whenever one is visible (no threshold)"},
         },
         "regression": {},
     }
@@ -475,9 +576,73 @@ def main() -> int:
                 "rows": rows,
             }
 
+    # ---- 三维网格哈密顿量: 作用 + 设备驻留 Krylov ----
+    g3 = {k: parse_grid3d_log(res / f) for k, f in (
+        ("cublas", "grid3d_gpu_cublas.log"), ("fallback", "grid3d_gpu_fallback.log"),
+        ("gcc32", f"grid3d_cpu_gfortran_omp{threads}.log"), ("gcc1", "grid3d_cpu_gfortran_omp1.log"),
+        ("nv", f"grid3d_cpu_nvfortran_omp{threads}.log"))}
+    if g3["cublas"]:
+        rows = []
+        for n, r in g3["cublas"].items():
+            row = {"n": n, "points": r["points"],
+                   "gflop_per_apply": round(2.0 * (6 * n + 3) * r["points"] * 1e-9, 6)}
+            for key, out in (("apply_host_ms", "host_serial_nvfortran_apply_ms"), ("apply_host_gflops", "host_serial_nvfortran_apply_gflops"),
+                             ("step_host_ms", "host_serial_nvfortran_step_ms"), ("traj_host_ms", "host_serial_nvfortran_traj_ms"),
+                             ("apply_dev_ms", "device_cublas_apply_ms"), ("apply_dev_gflops", "device_cublas_apply_gflops"),
+                             ("apply_rel_diff_dev_host", "apply_rel_diff_dev_host"), ("step_dev_ms", "device_cublas_step_ms"),
+                             ("step_rel_diff_dev_host", "step_rel_diff_dev_host"), ("m_used", "m_used"), ("err_est_host", "err_est_host"),
+                             ("traj_dev_ms", "device_cublas_traj_ms"), ("traj_steps", "traj_steps"),
+                             ("traj_rel_diff_dev_host", "traj_rel_diff_dev_host"), ("traj_norm_drift_host", "traj_norm_drift_host")):
+                if key in r:
+                    row[out] = r[key]
+            if n in g3["fallback"]:
+                f = g3["fallback"][n]
+                for key, out in (("apply_dev_ms", "device_acc_fallback_apply_ms"), ("step_dev_ms", "device_acc_fallback_step_ms"),
+                                 ("traj_dev_ms", "device_acc_fallback_traj_ms")):
+                    if key in f:
+                        row[out] = f[key]
+            for tag, name in (("gcc32", "host_gfortran_openmp32"), ("gcc1", "host_gfortran_1thread"), ("nv", "host_nvfortran_openmp32")):
+                if n in g3[tag]:
+                    for key, out in (("apply_host_ms", f"{name}_apply_ms"), ("step_host_ms", f"{name}_step_ms"), ("traj_host_ms", f"{name}_traj_ms")):
+                        if key in g3[tag][n]:
+                            row[out] = g3[tag][n][key]
+            for dev, base in (("device_cublas_step_ms", "host_gfortran_openmp32_step_ms"), ("device_cublas_traj_ms", "host_gfortran_openmp32_traj_ms"),
+                              ("device_cublas_apply_ms", "host_gfortran_openmp32_apply_ms")):
+                if dev in row and base in row:
+                    row[f"speedup_{dev.replace('device_cublas_', 'cublas_')}_vs_gfortran_openmp32"] = round(row[base] / row[dev], 3)
+            rows.append(row)
+        metrics["grid_hamiltonian_krylov"] = {
+            "description": (
+                "3-D grid Hamiltonian T1(x)I(x)I + I(x)T2(x)I + I(x)I(x)T3 (sinc-DVR kinetic, dense) + diagonal potential "
+                "(three-mode harmonic oscillator, omega = 1/1.3/0.8) + one sum-of-products term q1(x)q2(x)q3 (lam = 0.1); "
+                "n x n x n grid; apply = grid_h_apply_3d (stateless, in/out transferred per call); step = one Krylov step "
+                "grid_h_krylov_step_3d (m = 10, dt = 0.1, Gaussian wave packet); traj = grid_h_krylov_propagate_3d, 20 steps "
+                "in one data region; flop count per application 2*(6n+3)*n^3; host columns are the forced host path "
+                "(host_serial_nvfortran from the GPU build logs; gfortran/nvfortran OpenMP columns from the CPU trees)"
+            ),
+            "krylov_dim": 10, "dt_au": 0.1, "traj_steps": 20, "openmp_threads": threads,
+            "rows": rows,
+        }
+
     bg = parse_bench_gpu_log(res / "bench_gpu.log")
     if bg:
         metrics["bench_gpu"] = {"description": "benchmarks/bench_gpu.f90 (5-call means on the GPU + cuBLAS build)", **bg}
+
+    if args.cpu_scaling:
+        cs_dir = args.cpu_scaling.resolve()
+        if cs_dir.is_dir():
+            cs = parse_cpu_scaling(cs_dir)
+            cs["description"] = (
+                "OpenMP thread-count sweep (pass 1: OMP_NUM_THREADS only) and thread-placement sweep (pass 2: "
+                "OMP_PLACES=cores with OMP_PROC_BIND=close/spread versus none) of the host paths on the benchmark node; "
+                "each record carries the 1-min load before the run and the 12.8 GiB host-stream canary range; "
+                "bind_probes report the CPU set each thread was actually allowed to run on (sched_getaffinity)"
+            )
+            cs["environment"] = parse_environment(cs_dir / "environment.txt")
+            metrics["cpu_thread_scaling"] = cs
+        else:
+            print(f"[build_metrics] cpu-scaling dir not found: {cs_dir}", file=sys.stderr)
+            return 1
 
     if args.notes and args.notes.is_file():
         notes = json.loads(args.notes.read_text())
@@ -496,6 +661,16 @@ def main() -> int:
     metrics["provenance"]["raw_file_sha256"] = {
         p.name: sha256_file(p) for p in sorted(dst.iterdir()) if p.is_file() and p.name != "environment.txt"
     }
+    # 线程扩展会话的原始日志同样入库 (独立目录), 与主会话一样记录 SHA-256
+    if "cpu_thread_scaling" in metrics and args.cpu_scaling:
+        cs_src = args.cpu_scaling.resolve()
+        cs_dst = out_dir / "results" / cs_src.name
+        if cs_dst.exists():
+            shutil.rmtree(cs_dst)
+        shutil.copytree(cs_src, cs_dst, ignore=shutil.ignore_patterns("build.log"))
+        metrics["cpu_thread_scaling"]["raw_results_dir"] = f"benchmarks/results/{cs_src.name}"
+        metrics["cpu_thread_scaling"]["raw_file_sha256"] = {
+            p.name: sha256_file(p) for p in sorted(cs_dst.iterdir()) if p.is_file() and p.name != "environment.txt"}
 
     # results.csv: 长表 (section, variant, size, metric, value, unit)
     fields = ["section", "variant", "size", "metric", "value", "unit"]
@@ -527,6 +702,22 @@ def main() -> int:
             add(key, "host", str(r["n"]), "ms_per_step", r["host_ms_per_step"])
             add(key, "dev", str(r["n"]), "ms_per_step", r["dev_ms_per_step"])
             add(key, "dev", str(r["n"]), "rel_diff_dev_host", r["rel_diff_dev_host"], "1")
+    for r in metrics.get("grid_hamiltonian_krylov", {}).get("rows", []):
+        for k, v in r.items():
+            if k in ("n", "points"):
+                continue
+            unit = "ms" if k.endswith("_ms") else ("GF/s" if k.endswith("_gflops") else ("1" if k.startswith("rel_diff") or k.startswith("speedup") or k.startswith("norm") or k.startswith("err") else "count"))
+            add("grid_hamiltonian_krylov", "call", f"{r['n']}x{r['n']}x{r['n']}", k, v, unit)
+    for key in ("thread_scaling", "placement"):
+        for rec in metrics.get("cpu_thread_scaling", {}).get(key, []):
+            for r in rec["rows"]:
+                size = f"{r['n']}x{r['n']}x{r['n']}" if "n" in r and rec["benchmark"] == "sop_apply_3d" else str(r.get("n", r.get("points")))
+                if rec["benchmark"] == "sop_apply_3d":
+                    add("cpu_thread_scaling", f"{rec['compiler']}_t{rec['threads']}_{rec['placement']}", size, "ms", r["host_ms"])
+                else:
+                    add("cpu_thread_scaling", f"{rec['compiler']}_t{rec['threads']}_{rec['placement']}", f"{r['kind']}:{size}", "ms_per_call", r["ms_per_call"])
+    for rec in metrics.get("cpu_thread_scaling", {}).get("bind_probes", []):
+        add("cpu_thread_scaling", f"{rec['compiler']}_t{rec['threads']}_{rec['placement']}", "probe", "threads_restricted", rec.get("threads_restricted"), "count")
     with (out_dir / "results.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()

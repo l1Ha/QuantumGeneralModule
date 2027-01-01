@@ -325,12 +325,97 @@ def doc_x(d: Data, key: str) -> str:
     return resolve_m(d, key)
 
 
+PENDING = "*（待填：本节由基准会话的 `metrics.json` 渲染；相应的会话尚未在空闲窗口完成。）*"
+
+
+def doc_grid3d_table(d: Data) -> str:
+    """三维网格哈密顿量: 作用 / 单步 Krylov / 整条轨迹, 设备对主机。"""
+    rows = d.m.get("grid_hamiltonian_krylov", {}).get("rows", [])
+    if not rows:
+        return PENDING
+    out = ["| n | 点数 N | GFLOP/次 | 作用: 设备 cuBLAS (ms) | 作用: 主机 gfortran 32 线程 (ms) | Krylov 步: 设备 (ms/步) | 主机 gfortran 32 线程 (ms/步) | "
+           "轨迹 20 步: 设备 (ms) | 主机 gfortran 32 线程 (ms) | 轨迹加速比 (对 32 线程) | 设备对主机相对差 (单步) | m_used | 后验误差 (主机) |",
+           "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for r in rows:
+        sp = r.get("speedup_cublas_traj_ms_vs_gfortran_openmp32")
+        out.append(f"| {r['n']} | {r['points']:,} | {r['gflop_per_apply']:.4g} | {fmt(r.get('device_cublas_apply_ms'), '.4f')} | "
+                   f"{fmt(r.get('host_gfortran_openmp32_apply_ms'), '.3f')} | {fmt(r.get('device_cublas_step_ms'), '.4f')} | "
+                   f"{fmt(r.get('host_gfortran_openmp32_step_ms'), '.3f')} | {fmt(r.get('device_cublas_traj_ms'), '.3f')} | "
+                   f"{fmt(r.get('host_gfortran_openmp32_traj_ms'), '.3f')} | {fmt(sp, '.1f')} | "
+                   f"{r['step_rel_diff_dev_host']:.1e} | {r['m_used']} | {r['err_est_host']:.1e} |")
+    return "\n".join(out)
+
+
+def doc_cpu_scaling_tables(d: Data) -> str:
+    """主机路径的 OpenMP 线程数扫描 (128³ 的 sop_apply_3d 与 2D FFT) 与线程放置扫描。"""
+    cs = d.m.get("cpu_thread_scaling") or {}
+    ts = cs.get("thread_scaling", [])
+    if not ts:
+        return PENDING
+    def pick(bench, comp):
+        return {rec["threads"]: rec for rec in ts if rec["benchmark"] == bench and rec["compiler"] == comp}
+    sop_g, sop_n = pick("sop_apply_3d", "gfortran"), pick("sop_apply_3d", "nvfortran")
+    fft_g, fft_n = pick("fft", "gfortran"), pick("fft", "nvfortran")
+    threads = sorted(set(sop_g) | set(sop_n))
+    def sop_ms(src, T):
+        rec = src.get(T)
+        if not rec:
+            return None
+        row = next((r for r in rec["rows"] if r.get("points") == 128**3), None)
+        return row and row["host_ms"]
+    def fft_ms(src, T):
+        rec = src.get(T)
+        if not rec:
+            return None
+        row = next((r for r in rec["rows"] if r.get("kind") == "fft_2d" and r.get("n") == 256), None)
+        return row and row["ms_per_call"]
+    out = ["| 线程数 | sop_apply_3d 128³ gfortran (ms) | nvfortran (ms) | fft_2d 256² gfortran (ms) | nvfortran (ms) | gfortran 对 1 线程加速比 (sop) | 开跑前 load1 |",
+           "|---:|---:|---:|---:|---:|---:|---:|"]
+    base = sop_ms(sop_g, 1)
+    for T in threads:
+        s = sop_ms(sop_g, T)
+        sp = (base / s) if (base and s) else None
+        out.append(f"| {T} | {fmt(s, '.3f')} | {fmt(sop_ms(sop_n, T), '.3f')} | {fmt(fft_ms(fft_g, T), '.4f')} | {fmt(fft_ms(fft_n, T), '.4f')} | "
+                   f"{fmt(sp, '.2f')} | {fmt((sop_g.get(T) or {}).get('load1_before'), '')} |")
+    text = ["**线程数扫描**（只设 `OMP_NUM_THREADS`；128³ 的 `sop_apply_3d` 与 256² 的 `fft_2d`；每次运行前的 1 分钟负载随行给出）", "",
+            "\n".join(out), ""]
+    pl = cs.get("placement", [])
+    if pl:
+        def pl_ms(bench, comp, T, place):
+            rec = next((r for r in pl if r["benchmark"] == bench and r["compiler"] == comp and r["threads"] == T and r["placement"] == place), None)
+            if not rec:
+                return None
+            row = next((r for r in rec["rows"] if r.get("points") == 128**3), None)
+            return row and row["host_ms"]
+        pt = sorted({r["threads"] for r in pl})
+        rows2 = ["| 线程数 | 编译器 | none (ms) | close (ms) | spread (ms) | 绑定探针: 受限线程数 / 每线程允许 CPU 数 (none / close / spread) |",
+                 "|---:|---|---:|---:|---:|---|"]
+        probes = {(b["compiler"], b["threads"], b["placement"]): b for b in cs.get("bind_probes", [])}
+        for T in pt:
+            for comp in ("gfortran", "nvfortran"):
+                pr = {place: probes.get((comp, T, place)) for place in ("none", "close", "spread")}
+                if not any(pr.values()) and comp == "nvfortran" and not pl_ms("sop_apply_3d", comp, T, "none"):
+                    continue
+                def prtxt(place):
+                    b = pr[place]
+                    return "未建探针" if b is None else f"{b.get('threads_restricted', '—')}/{b.get('cpus_allowed_per_thread', '—')}"
+                rows2.append(f"| {T} | {comp} | {fmt(pl_ms('sop_apply_3d', comp, T, 'none'), '.3f')} | {fmt(pl_ms('sop_apply_3d', comp, T, 'close'), '.3f')} | "
+                             f"{fmt(pl_ms('sop_apply_3d', comp, T, 'spread'), '.3f')} | {prtxt('none')} / {prtxt('close')} / {prtxt('spread')} |")
+        text += ["**线程放置扫描**（`OMP_PLACES=cores` 下 `OMP_PROC_BIND=close` / `spread` 对 `none`；128³ 的 `sop_apply_3d`；"
+                 "探针报告每个线程实际允许运行的 CPU 数——以探针输出为准, 不以环境变量为准）", "", "\n".join(rows2), ""]
+    w = cs.get("window_state")
+    if w:
+        text += [f"会话窗口：`{w}`", ""]
+    return "\n".join(text)
+
+
 DOCS = {"SOP_TABLE": doc_sop_table, "CUBLAS_TABLE": doc_cublas_table, "ACCESS_TABLE": doc_access_table,
         "REPLICATION_TABLE": lambda d: table_replication(d).replace("device, cuBLAS (ms), logged session", "设备 cuBLAS (ms), 日志会话 B")
         .replace("device, cuBLAS (ms), interactive session", "设备 cuBLAS (ms), 交互式会话 A").replace("ratio logged / interactive", "B / A")
         .replace("host, nvfortran serial (ms), logged", "主机 nvfortran 串行 (ms), B").replace("host, nvfortran serial (ms), interactive", "主机 nvfortran 串行 (ms), A"),
         "FFT1D_TABLE": lambda d: doc_fft_table(d, "fft_1d"), "FFT2D_TABLE": lambda d: doc_fft_table(d, "fft_2d"),
         "QHW_TABLE": doc_qhw_table,
+        "GRID3D_TABLE": doc_grid3d_table, "CPU_SCALING_TABLE": doc_cpu_scaling_tables,
         "X_DEV_RATIO": lambda d: doc_x(d, "ratio@128.device_cublas_ms:.2f"), "X_HOST_RATIO": lambda d: doc_x(d, "ratio@128.host_serial_nvfortran_ms:.2f"),
         "X_FFT1D_8192_SP1": lambda d: doc_x(d, "fft1d@8192.speedup_omp1_gpu:.1f"), "X_FFT2D_32_SP1": lambda d: doc_x(d, "fft2d@32.speedup_omp1_gpu:.1f"),
         "X_FFT1D_22": lambda d: doc_x(d, "fft1d@4194304.gpu.ms:.1f"), "X_FFT2D_4096": lambda d: doc_x(d, "fft2d@4096.gpu.ms:.1f"),
@@ -838,8 +923,18 @@ def main() -> int:
     ap.add_argument("--template", type=Path, default=HERE / "paper.template.md")
     ap.add_argument("--out", type=Path, default=HERE / "paper.md")
     ap.add_argument("--bib", type=Path, default=HERE / "references.bib")
+    ap.add_argument("--force", action="store_true",
+                    help="re-render paper/paper.md, which is otherwise kept as the version of record of AIR-2026-0006")
     args = ap.parse_args()
     d = Data(json.loads(args.metrics.read_text(encoding="utf-8")))
+    # paper/paper.md 是 AIR-2026-0006 的版本记录 (期刊仓库的 publication_record.json 存有其 SHA-256):
+    # metrics.json 在发表后继续演进, 从它重渲染会悄悄改掉稿件里的表格, 所以缺省只重渲染文档, 不碰稿件
+    # (发表后的变化记在 paper/POST_PUBLICATION.md)。--force 或 --out <file> 才从当前 metrics 渲染稿件。
+    vor = (HERE / "paper.md").resolve()
+    if args.out.resolve() == vor and not args.force and vor.exists():
+        print("[render] paper/paper.md is the version of record of AIR-2026-0006 (see paper/POST_PUBLICATION.md): "
+              "kept as is; pass --force or --out <file> to render the manuscript from the current metrics.json")
+        return render_docs(d)
     _style()
     FIGDIR.mkdir(exist_ok=True)
     made = {}

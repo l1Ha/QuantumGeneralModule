@@ -1,0 +1,28 @@
+[bench_sop] gpu_acc_build= F  device_present= F  OMP_NUM_THREADS=2
+[bench_sop] builds: (a) gfortran [-fopenmp]   (b) nvfortran -mp   (c) nvfortran -acc=gpu -cudalib=cufft
+[canary] 12.8 GiB stream:    587.522 ms
+     6x   6x   6  N=      216  host    0.1495 ms    0.36 GF/s  dev    0.1551 ms    0.35 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 7.044904E+03
+[canary] 12.8 GiB stream:    586.596 ms
+     8x   8x   8  N=      512  host    0.3186 ms    0.54 GF/s  dev    0.3239 ms    0.53 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 4.134841E+04
+[canary] 12.8 GiB stream:    585.765 ms
+    10x  10x  10  N=     1000  host    0.5998 ms    0.70 GF/s  dev    0.6063 ms    0.69 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 1.503366E+05
+[canary] 12.8 GiB stream:    585.557 ms
+    12x  12x  12  N=     1728  host    1.0047 ms    0.87 GF/s  dev    1.0028 ms    0.87 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 4.672992E+05
+[canary] 12.8 GiB stream:    586.403 ms
+    16x  16x  16  N=     4096  host    2.8306 ms    0.97 GF/s  dev    2.7926 ms    0.99 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 2.521723E+06
+[canary] 12.8 GiB stream:    586.500 ms
+    24x  24x  24  N=    13824  host   12.6123 ms    1.10 GF/s  dev   12.6229 ms    1.10 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 2.947647E+07
+[canary] 12.8 GiB stream:    586.321 ms
+    32x  32x  32  N=    32768  host   37.9997 ms    1.16 GF/s  dev   37.7499 ms    1.17 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 1.678971E+08
+[canary] 12.8 GiB stream:    592.202 ms
+    40x  40x  40  N=    64000  host   88.2628 ms    1.22 GF/s  dev   87.4277 ms    1.23 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 6.273082E+08
+[canary] 12.8 GiB stream:    586.652 ms
+    48x  48x  48  N=   110592  host  182.9915 ms    1.22 GF/s  dev  182.1673 ms    1.22 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 1.891103E+09
+[canary] 12.8 GiB stream:    586.342 ms
+    64x  64x  64  N=   262144  host  562.4270 ms    1.25 GF/s  dev  559.4137 ms    1.26 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 1.069597E+10
+[canary] 12.8 GiB stream:    586.455 ms
+    80x  80x  80  N=   512000  host 1325.5920 ms    1.30 GF/s  dev 1321.6313 ms    1.30 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 4.074219E+10
+[canary] 12.8 GiB stream:    585.414 ms
+    96x  96x  96  N=   884736  host 2697.9990 ms    1.32 GF/s  dev 2694.6667 ms    1.32 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 1.210118E+11
+[canary] 12.8 GiB stream:    586.164 ms
+   128x 128x 128  N=  2097152  host 8444.8390 ms    1.34 GF/s  dev 8461.6047 ms    1.33 GF/s  |dev-host|/|host|= 0.00E+00  sum(host)= 6.794634E+11
