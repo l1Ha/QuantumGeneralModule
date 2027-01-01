@@ -1081,6 +1081,21 @@
               },
               "speedup_cublas_traj_ms_vs_gfortran_openmp32": {
                 "type": "number"
+              },
+              "traj_max_err_host": {
+                "type": "number"
+              },
+              "noise_gain_m10": {
+                "type": "number"
+              },
+              "noise_gain_m18": {
+                "type": "number"
+              },
+              "traj_rel_diff_m10_m14": {
+                "type": "number"
+              },
+              "traj_two_run_rel_diff_m18": {
+                "type": "number"
               }
             }
           }

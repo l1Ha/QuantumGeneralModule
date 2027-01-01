@@ -298,7 +298,8 @@ def parse_grid3d_log(path: Path) -> dict:
         return rows
     pat_apply = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+apply\s+host\s*({NUM}) ms\s*({NUM}) GF/s \| dev\s*({NUM}) ms\s*({NUM}) GF/s \| reldiff\s*({NUM})")
     pat_step = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+krylov host\s*({NUM}) ms/step \| dev\s*({NUM}) ms/step \| reldiff\s*({NUM})\s+m_used\s*(\d+)\s+err\s*({NUM})")
-    pat_traj = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+traj\s+host\s*({NUM}) ms \(\s*(\d+) steps\) \| dev\s*({NUM}) ms \(\s*(\d+) steps\) \| reldiff\s*({NUM})\s+normdrift\s*({NUM})\s+sum\s*({NUM})")
+    pat_traj = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+traj\s+host\s*({NUM}) ms \(\s*(\d+) steps\) \| dev\s*({NUM}) ms \(\s*(\d+) steps\) \| reldiff\s*({NUM})\s+normdrift\s*({NUM})\s+maxerr\s*({NUM})\s+sum\s*({NUM})")
+    pat_stab = re.compile(rf"n=\s*(\d+)\s+N=\s*(\d+)\s+stab\s+noise-gain m(\d+)\s*({NUM}) \| m(\d+)\s*({NUM}) \| traj \|m(\d+)-m(\d+)\|\s*({NUM}) \| two-run m(\d+)\s*({NUM})")
     for ln in path.read_text(errors="replace").splitlines():
         m = pat_apply.search(ln)
         if m:
@@ -315,8 +316,15 @@ def parse_grid3d_log(path: Path) -> dict:
         m = pat_traj.search(ln)
         if m and int(m.group(1)) in rows:
             rows[int(m.group(1))].update({"traj_host_ms": fnum(m.group(3)), "traj_steps": int(m.group(4)),
-                                          "traj_dev_ms": fnum(m.group(5)), "traj_rel_diff_dev_host": fnum(m.group(6)),
-                                          "traj_norm_drift_host": fnum(m.group(7)), "traj_abs_sum_host": fnum(m.group(8))})
+                                          "traj_dev_ms": fnum(m.group(5)), "traj_rel_diff_dev_host": fnum(m.group(7)),
+                                          "traj_norm_drift_host": fnum(m.group(8)), "traj_max_err_host": fnum(m.group(9)),
+                                          "traj_abs_sum_host": fnum(m.group(10))})
+            continue
+        m = pat_stab.search(ln)
+        if m and int(m.group(1)) in rows:
+            rows[int(m.group(1))].update({f"noise_gain_m{m.group(3)}": fnum(m.group(4)), f"noise_gain_m{m.group(5)}": fnum(m.group(6)),
+                                          f"traj_rel_diff_m{m.group(7)}_m{m.group(8)}": fnum(m.group(9)),
+                                          f"traj_two_run_rel_diff_m{m.group(10)}": fnum(m.group(11))})
     return rows
 
 
@@ -592,7 +600,10 @@ def main() -> int:
                              ("apply_rel_diff_dev_host", "apply_rel_diff_dev_host"), ("step_dev_ms", "device_cublas_step_ms"),
                              ("step_rel_diff_dev_host", "step_rel_diff_dev_host"), ("m_used", "m_used"), ("err_est_host", "err_est_host"),
                              ("traj_dev_ms", "device_cublas_traj_ms"), ("traj_steps", "traj_steps"),
-                             ("traj_rel_diff_dev_host", "traj_rel_diff_dev_host"), ("traj_norm_drift_host", "traj_norm_drift_host")):
+                             ("traj_rel_diff_dev_host", "traj_rel_diff_dev_host"), ("traj_norm_drift_host", "traj_norm_drift_host"),
+                             ("traj_max_err_host", "traj_max_err_host"), ("noise_gain_m10", "noise_gain_m10"),
+                             ("noise_gain_m18", "noise_gain_m18"), ("traj_rel_diff_m10_m14", "traj_rel_diff_m10_m14"),
+                             ("traj_two_run_rel_diff_m18", "traj_two_run_rel_diff_m18")):
                 if key in r:
                     row[out] = r[key]
             if n in g3["fallback"]:

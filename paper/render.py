@@ -334,7 +334,7 @@ def doc_grid3d_table(d: Data) -> str:
     if not rows:
         return PENDING
     out = ["| n | 点数 N | GFLOP/次 | 作用: 设备 cuBLAS (ms) | 作用: 主机 gfortran 32 线程 (ms) | Krylov 步: 设备 (ms/步) | 主机 gfortran 32 线程 (ms/步) | "
-           "轨迹 20 步: 设备 (ms) | 主机 gfortran 32 线程 (ms) | 轨迹加速比 (对 32 线程) | 设备对主机相对差 (单步) | m_used | 后验误差 (主机) |",
+           "轨迹 20 步: 设备 (ms) | 主机 gfortran 32 线程 (ms) | 轨迹加速比 (对 32 线程) | 设备对主机相对差 (单步) | m_used | 后验误差: 首步 / 轨迹最大 (主机) |",
            "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for r in rows:
         sp = r.get("speedup_cublas_traj_ms_vs_gfortran_openmp32")
@@ -342,7 +342,20 @@ def doc_grid3d_table(d: Data) -> str:
                    f"{fmt(r.get('host_gfortran_openmp32_apply_ms'), '.3f')} | {fmt(r.get('device_cublas_step_ms'), '.4f')} | "
                    f"{fmt(r.get('host_gfortran_openmp32_step_ms'), '.3f')} | {fmt(r.get('device_cublas_traj_ms'), '.3f')} | "
                    f"{fmt(r.get('host_gfortran_openmp32_traj_ms'), '.3f')} | {fmt(sp, '.1f')} | "
-                   f"{r['step_rel_diff_dev_host']:.1e} | {r['m_used']} | {r['err_est_host']:.1e} |")
+                   f"{r['step_rel_diff_dev_host']:.1e} | {r['m_used']} | {r['err_est_host']:.1e} / {fmt(r.get('traj_max_err_host'), '.1e')} |")
+    return "\n".join(out)
+
+
+def doc_grid3d_stability(d: Data) -> str:
+    """三维网格哈密顿量: 稳定性观察行 (白噪声放大率, m = 10 与 m = 14 轨迹的差)。"""
+    rows = d.m.get("grid_hamiltonian_krylov", {}).get("rows", [])
+    if not rows:
+        return PENDING
+    out = ["| n | 白噪声放大率: m = 10 | m = 18 | 轨迹 m = 10 对 m = 14 的相对差 (截断误差) | 两次 m = 18 轨迹的差 (只差归约次序) |",
+           "|---:|---:|---:|---:|---:|"]
+    for r in rows:
+        out.append(f"| {r['n']} | {fmt(r.get('noise_gain_m10'), '.3g')} | {fmt(r.get('noise_gain_m18'), '.3g')} | "
+                   f"{fmt(r.get('traj_rel_diff_m10_m14'), '.1e')} | {fmt(r.get('traj_two_run_rel_diff_m18'), '.1e')} |")
     return "\n".join(out)
 
 
@@ -415,7 +428,7 @@ DOCS = {"SOP_TABLE": doc_sop_table, "CUBLAS_TABLE": doc_cublas_table, "ACCESS_TA
         .replace("host, nvfortran serial (ms), logged", "主机 nvfortran 串行 (ms), B").replace("host, nvfortran serial (ms), interactive", "主机 nvfortran 串行 (ms), A"),
         "FFT1D_TABLE": lambda d: doc_fft_table(d, "fft_1d"), "FFT2D_TABLE": lambda d: doc_fft_table(d, "fft_2d"),
         "QHW_TABLE": doc_qhw_table,
-        "GRID3D_TABLE": doc_grid3d_table, "CPU_SCALING_TABLE": doc_cpu_scaling_tables,
+        "GRID3D_TABLE": doc_grid3d_table, "GRID3D_STABILITY": doc_grid3d_stability, "CPU_SCALING_TABLE": doc_cpu_scaling_tables,
         "X_DEV_RATIO": lambda d: doc_x(d, "ratio@128.device_cublas_ms:.2f"), "X_HOST_RATIO": lambda d: doc_x(d, "ratio@128.host_serial_nvfortran_ms:.2f"),
         "X_FFT1D_8192_SP1": lambda d: doc_x(d, "fft1d@8192.speedup_omp1_gpu:.1f"), "X_FFT2D_32_SP1": lambda d: doc_x(d, "fft2d@32.speedup_omp1_gpu:.1f"),
         "X_FFT1D_22": lambda d: doc_x(d, "fft1d@4194304.gpu.ms:.1f"), "X_FFT2D_4096": lambda d: doc_x(d, "fft2d@4096.gpu.ms:.1f"),

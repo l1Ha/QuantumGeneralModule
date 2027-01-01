@@ -23,7 +23,7 @@ program bench_grid3d
     complex(dp), allocatable :: psi0(:, :, :), ph(:, :, :), pd(:, :, :)
     real(dp) :: q(128)
     real(dp), parameter :: dtk = 0.1_dp      ! Krylov 步长 (与误差估计一起解读)
-    real(dp) :: t, th, td, tc, t1, gflop, diff, err_l, err_h, err_d, drift, omega(3), lam, hh
+    real(dp) :: t, th, td, tc, t1, gflop, diff, err_l, err_h, err_d, drift, maxerr, g1, g2, d14, d18, omega(3), lam, hh
     integer :: d, ns, n, r, reps, npts, stat, mu, i, j, k, maxn, ln
     character(len=64) :: thr
     character(len=16) :: env
@@ -150,6 +150,7 @@ program bench_grid3d
         ph = psi0
         pd = psi0
         call grid_h_krylov_propagate_3d(h, ph, dtk, mk, ntraj, err_l, stat, use_gpu=.false.)
+        maxerr = err_l
         call grid_h_krylov_propagate_3d(h, pd, dtk, mk, ntraj, err_l, stat, use_gpu=.true.)
         diff = reldiff_c(pd, ph)
         drift = abs(sqrt(sum(abs(ph)**2)) - 1.0_dp)
@@ -175,9 +176,39 @@ program bench_grid3d
             call grid_h_krylov_propagate_3d(h, pd, dtk, mk, ntraj, stat=stat, use_gpu=.true.)
         end do
         td = (walltime() - t) / real(reps, dp)
-        write (*, '(A,I4,A,I9,A,F10.3,A,I3,A,F10.3,A,I3,A,ES9.2,A,ES9.2,A,ES12.5)') &
+        write (*, '(A,I4,A,I9,A,F10.3,A,I3,A,F10.3,A,I3,A,ES9.2,A,ES9.2,A,ES9.2,A,ES12.5)') &
             "  n=", n, "  N=", npts, "  traj   host", th * 1e3_dp, " ms (", ntraj, " steps) | dev", &
-            td * 1e3_dp, " ms (", ntraj, " steps) | reldiff", diff, "  normdrift", drift, "  sum", sum(abs(ph))
+            td * 1e3_dp, " ms (", ntraj, " steps) | reldiff", diff, "  normdrift", drift, "  maxerr", maxerr, "  sum", sum(abs(ph))
+
+        ! ---- 稳定性观察 (不计时): Krylov 多项式对状态本身保范, 却会扩张高频舍入噪声 ——
+        ! 一个 1e-12 的白噪声扰动一步之后被放大多少倍 (m = mk 与 m = 18); 以及 m = mk 与 m = 14 两条轨迹的差
+        call random_number(x)
+        x = x - 0.5_dp
+        x = x / sqrt(sum(x**2)) * 1.0e-12_dp
+        ph = psi0 + cmplx(x, 0.0_dp, kind=dp)
+        pd = psi0
+        call grid_h_krylov_step_3d(h, ph, dtk, mk, stat=stat, use_gpu=.false.)
+        call grid_h_krylov_step_3d(h, pd, dtk, mk, stat=stat, use_gpu=.false.)
+        g1 = reldiff_c(ph, pd) / 1.0e-12_dp
+        ph = psi0 + cmplx(x, 0.0_dp, kind=dp)
+        pd = psi0
+        call grid_h_krylov_step_3d(h, ph, dtk, 18, stat=stat, use_gpu=.false.)
+        call grid_h_krylov_step_3d(h, pd, dtk, 18, stat=stat, use_gpu=.false.)
+        g2 = reldiff_c(ph, pd) / 1.0e-12_dp
+        ph = psi0
+        call grid_h_krylov_propagate_3d(h, ph, dtk, 14, ntraj, err_l, stat, use_gpu=.false.)
+        pd = psi0
+        call grid_h_krylov_propagate_3d(h, pd, dtk, mk, ntraj, err_l, stat, use_gpu=.false.)
+        d14 = reldiff_c(pd, ph)
+        ! 两次 m = 18 的主机轨迹 (只差归约次序): 覆盖整个谱的多项式下舍入噪声不被扩张
+        ph = psi0
+        call grid_h_krylov_propagate_3d(h, ph, dtk, 18, ntraj, err_l, stat, use_gpu=.false.)
+        pd = psi0
+        call grid_h_krylov_propagate_3d(h, pd, dtk, 18, ntraj, err_l, stat, use_gpu=.true.)
+        d18 = reldiff_c(pd, ph)
+        write (*, '(A,I4,A,I9,A,I2,A,ES9.2,A,I2,A,ES9.2,A,I2,A,ES9.2,A,ES9.2)') &
+            "  n=", n, "  N=", npts, "  stab   noise-gain m", mk, " ", g1, " | m", 18, " ", g2, &
+            " | traj |m", mk, "-m14| ", d14, " | two-run m18 ", d18
 
         deallocate (x, yh, yd, psi0, ph, pd)
         call destroy_grid_hamiltonian_3d(h)
